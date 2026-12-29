@@ -3,6 +3,7 @@ services:
     name: activeadmin-demo
     runtime: rust
     plan: free
+    region: frankfurt
     buildCommand: cargo build --release
     startCommand: ./target/release/activeadmin_demo-cli start
     healthCheckPath: /
