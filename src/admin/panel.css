@@ -1,0 +1,3 @@
+/* A star rating stays on one line in a list. Fixed in ActiveAdmin after 0.3.1:
+   drop this with the next release. */
+td span[role="img"].inline-flex { flex-wrap: nowrap; }

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: activeadmin-demo
+    runtime: rust
+    plan: free
+    buildCommand: cargo build --release
+    startCommand: ./target/release/activeadmin_demo-cli start
+    healthCheckPath: /
+    envVars:
+      - key: LOCO_ENV
+        value: production
+      # The Supabase "Session pooler" string, with ?sslmode=require at the end.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEMO_PASSWORD
+        value: demo1234
+      # Put the sample data back on every start, and this often while running.
+      - key: DEMO_RESET_HOURS
+        value: "6"
