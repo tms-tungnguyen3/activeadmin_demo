@@ -145,7 +145,7 @@ pub(super) const STATUS: &[kit::Choice] = &[
     ("trialing", "Trialing", Tone::Info),
     ("active", "Active", Tone::Success),
     ("past_due", "Past due", Tone::Warning),
-    ("canceled", "Canceled", Tone::Danger),
+    ("canceled", "Cancelled", Tone::Danger),
     ("expired", "Expired", Tone::Neutral),
 ];
 
@@ -160,7 +160,7 @@ pub(super) fn subscription_resource() -> Resource {
                 .component("trial-clock"),
         )
         .field(Field::date("renews_on").sortable())
-        .field(Field::date("canceled_on").readonly())
+        .field(Field::date("canceled_on").label("Cancelled on").readonly())
         .field(kit::vnd("credit").readonly())
         .has_many("saas_invoices", "subscription_id")
         .has_many("subscription_events", "subscription_id")

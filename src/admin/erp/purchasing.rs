@@ -31,7 +31,7 @@ async fn receive_part(txn: &DatabaseTransaction, id: i64, units: i64) -> Result<
     let order = line.purchase_order_id;
     let status: String = kit::get(txn, "purchase_orders", order, "status").await?;
     if status != "approved" && status != "partial" {
-        return Err(format!("the order is {status}"));
+        return Err(format!("This order is {status}"));
     }
     let left = line.quantity - line.received;
     if units < 1 || units > left {
@@ -85,7 +85,7 @@ pub(super) fn receive(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<
             .await
             .map_err(|e| e.to_string())?;
         if lines.is_empty() {
-            return Err("has no lines".into());
+            return Err("This order has no lines".into());
         }
         for line in lines {
             let left = line.quantity - line.received;
@@ -122,7 +122,7 @@ pub(super) fn purchase_orders() -> Resource {
                 ("approved", "Approved", Tone::Info),
                 ("partial", "Partly received", Tone::Warning),
                 ("received", "Received", Tone::Success),
-                ("canceled", "Canceled", Tone::Danger),
+                ("canceled", "Cancelled", Tone::Danger),
             ])
             .component("purchase-steps"),
         )

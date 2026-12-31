@@ -159,15 +159,19 @@
   const t = (text, values = {}) =>
     ((vietnamese() && VI[text]) || text).replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
-  const money = (n) => `${Number(n || 0).toLocaleString('en-US')} ₫`;
+  const locale = () => (vietnamese() ? 'vi-VN' : 'en');
+  const money = (n) => new Intl.NumberFormat(locale(), { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(n || 0));
   const short = (n) =>
     new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
   const day = (value) =>
-    value ? new Date(value).toLocaleDateString(vietnamese() ? 'vi-VN' : 'en-GB', { day: '2-digit', month: vietnamese() ? '2-digit' : 'short' }) : '—';
+    value ? new Date(value).toLocaleDateString(locale(), { day: '2-digit', month: vietnamese() ? '2-digit' : 'short' }) : '—';
+  const clock = (value) =>
+    value ? new Date(value).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) : '—';
   const initials = (name) =>
     String(name || '?').trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
   const words = (value) => {
-    const text = t(String(value ?? '')).replaceAll('_', ' ');
+    const raw = String(value ?? '') === 'canceled' ? 'cancelled' : String(value ?? '');
+    const text = t(raw).replaceAll('_', ' ');
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
 
@@ -374,5 +378,5 @@
       el('i', { style: `--v:${value};--c:${colour}`, title: `${name}: ${value}` }))),
     el('div', { class: 'legend' }, parts.map(([name, value, colour]) => el('span', { style: `--c:${colour}` }, `${name} ${value}`))));
 
-  window.demo = { t, vi, el, money, short, day, initials, words, base, link, picture, act, button, chip, meter, steps, workflow, empty, tile, board, figures, flow, table, bars, area, rank, split, trend };
+  window.demo = { t, vi, el, money, short, day, clock, initials, words, base, link, picture, act, button, chip, meter, steps, workflow, empty, tile, board, figures, flow, table, bars, area, rank, split, trend };
 })();

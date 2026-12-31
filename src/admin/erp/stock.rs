@@ -17,7 +17,7 @@ pub(super) fn post(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<'_>
         let variant: i64 = kit::get(txn, "stock_documents", id, "variant_id").await?;
         let quantity: i64 = kit::get(txn, "stock_documents", id, "quantity").await?;
         if quantity == 0 || (quantity < 0 && kind != "adjustment") {
-            return Err("the quantity must be more than zero".into());
+            return Err("The quantity must be more than zero".into());
         }
         let amount = if kind == "issue" || kind == "transfer" {
             -quantity
@@ -32,7 +32,7 @@ pub(super) fn post(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<'_>
                 Some(target) if target != warehouse => {
                     change(txn, target, variant, quantity, &kind, &code).await?
                 }
-                _ => return Err("choose another warehouse to move to".into()),
+                _ => return Err("Choose another warehouse to move to".into()),
             }
         }
         Ok(())

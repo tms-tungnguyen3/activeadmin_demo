@@ -10,7 +10,7 @@ pub(super) const REVIEW: &[kit::Choice] = &[
     ("pending", "Pending", Tone::Warning),
     ("approved", "Approved", Tone::Success),
     ("rejected", "Rejected", Tone::Danger),
-    ("canceled", "Canceled", Tone::Neutral),
+    ("canceled", "Cancelled", Tone::Neutral),
 ];
 
 /// Takes the days off what the employee has left.
@@ -33,7 +33,7 @@ pub(super) fn approve(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<
             .await
             .map_err(|e| e.to_string())?;
         if overlaps.is_some() {
-            return Err("overlaps leave already approved".into());
+            return Err("This leave overlaps leave that is already approved".into());
         }
         let left: i64 = kit::get(txn, "employees", employee, "leave_days").await?;
         if asked.kind == "annual" && days > left {

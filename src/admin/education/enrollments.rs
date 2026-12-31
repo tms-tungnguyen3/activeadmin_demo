@@ -22,7 +22,7 @@ pub(super) fn approve(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<
             .await
             .map_err(fail)?;
         if others.iter().filter(|e| e.class_id == class).count() as i64 >= capacity {
-            return Err(format!("the class is full ({capacity} seats)"));
+            return Err(format!("This class is full ({capacity} seats)"));
         }
         let taken: Vec<i64> = others
             .iter()
@@ -30,7 +30,7 @@ pub(super) fn approve(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<
             .map(|e| e.class_id)
             .collect();
         if taken.contains(&class) {
-            return Err("the student is already in this class".into());
+            return Err("This student is already in this class".into());
         }
         let times = class_schedules::Entity::find()
             .all(txn)
@@ -44,7 +44,7 @@ pub(super) fn approve(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<
             })
         });
         if clash {
-            return Err("the timetable overlaps another class of the student".into());
+            return Err("The timetable overlaps another class of this student".into());
         }
         Ok(())
     })
@@ -145,7 +145,7 @@ pub(super) fn tuition() -> Resource {
             ("unpaid", "Unpaid", Tone::Warning),
             ("paid", "Paid", Tone::Success),
             ("overdue", "Overdue", Tone::Danger),
-            ("canceled", "Canceled", Tone::Neutral),
+            ("canceled", "Cancelled", Tone::Neutral),
         ]))
         .field(Field::datetime("paid_at").readonly())
         .scope("late", "Past due", || {

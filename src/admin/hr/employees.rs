@@ -120,7 +120,7 @@ pub(super) fn only_one(txn: &DatabaseTransaction, id: i64, _was: String) -> Done
         .await?;
         // This one is already counted.
         if active > 1 {
-            return Err("the employee already has a contract in force".into());
+            return Err("This employee already has a contract in force".into());
         }
         Ok(())
     })

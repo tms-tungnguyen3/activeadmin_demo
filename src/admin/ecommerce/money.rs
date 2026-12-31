@@ -59,7 +59,7 @@ pub async fn may_ship<C: ConnectionTrait>(db: &C, order: i64) -> Result<(), Stri
     if all.is_empty() || cash || paid >= total {
         Ok(())
     } else {
-        Err("is not paid yet".into())
+        Err("This order is not paid yet".into())
     }
 }
 
