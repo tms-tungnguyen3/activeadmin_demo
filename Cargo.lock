@@ -96,6 +96,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "tower",
  "tracing",
  "url",
 ]
@@ -129,6 +130,7 @@ dependencies = [
  "async-trait",
  "axum",
  "chrono",
+ "image",
  "include_dir",
  "insta",
  "loco-rs",

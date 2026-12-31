@@ -1,0 +1,17 @@
+/* Warehouse: steel and safety amber, square, dense, codes in mono. */
+:root {
+  --d-accent: light-dark(#92400e, #fbbf24);
+  --d-radius: 2px;
+}
+.min-h-screen > aside { background: #1f2933 !important; border-color: #1f2933 !important; }
+.min-h-screen > aside, .min-h-screen > aside a, .min-h-screen > aside button, .min-h-screen > aside span, .min-h-screen > aside svg { color: #cbd2d9 !important; }
+.min-h-screen > aside a { border-radius: 0; }
+.min-h-screen > aside a:hover { background: #323f4b !important; }
+.min-h-screen > aside a[aria-current='page'] { background: #f59e0b !important; }
+.min-h-screen > aside a[aria-current='page'], .min-h-screen > aside a[aria-current='page'] * { color: #1f2933 !important; }
+main table td, main table th { padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; font-size: 0.8rem; }
+main a[href*='/skus/'], .erp-code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+main header { border-left: 6px solid #f59e0b; padding-left: 0.75rem; }
+.erp-matrix td.n { font-weight: 700; }
+.erp-matrix td.low { background: color-mix(in srgb, var(--d-warn) 22%, transparent); }
+.erp-matrix td.out { background: color-mix(in srgb, var(--d-bad) 28%, transparent); }

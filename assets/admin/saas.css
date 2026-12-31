@@ -1,0 +1,13 @@
+/* Revenue console: quiet white, violet for money that repeats. */
+:root {
+  --d-accent: light-dark(#6d28d9, #c4b5fd);
+  --d-radius: 8px;
+}
+main { background: light-dark(#fbfaff, transparent); }
+.min-h-screen > aside a[aria-current='page'] { box-shadow: inset 3px 0 0 var(--d-accent); border-radius: 0 6px 6px 0; }
+.card .text-2xl, .card .text-3xl { letter-spacing: -0.03em; }
+.saas-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.saas-plan { border: 1px solid var(--d-line); border-top: 4px solid var(--d-accent); border-radius: var(--d-radius); background: var(--d-surface); padding: 1rem; }
+.saas-plan h2 { font-weight: 700; }
+.saas-price { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; }
+.saas-plan ul { margin: 0.75rem 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--d-muted); }

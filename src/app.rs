@@ -7,6 +7,7 @@ use loco_rs::{
     controller::AppRoutes,
     db::{self, truncate_table},
     environment::Environment,
+    storage::{self, Storage},
     task::Tasks,
     Result,
 };
@@ -20,8 +21,16 @@ pub struct App;
 #[async_trait]
 impl Hooks for App {
     async fn after_routes(router: axum::Router, ctx: &AppContext) -> Result<axum::Router> {
-        use activeadmin::Mount;
-        crate::admin::active_admin().mount(router, ctx)
+        crate::admin::mount(router, ctx)
+    }
+
+    /// Uploaded pictures go to `uploads/`.
+    async fn after_context(ctx: AppContext) -> Result<AppContext> {
+        let store = storage::drivers::local::new_with_prefix("uploads")?;
+        Ok(ctx
+            .into_builder()
+            .storage(Storage::single(store).into())
+            .build())
     }
 
     fn app_name() -> &'static str {
@@ -64,8 +73,20 @@ impl Hooks for App {
         // tasks-inject (do not remove)
         tasks.register(tasks::user_create::UserCreate);
         tasks.register(tasks::user_delete::UserDelete);
+        tasks.register(tasks::seed_demo::SeedDemo);
+        tasks.register(tasks::daily::Daily);
     }
     async fn truncate(ctx: &AppContext) -> Result<()> {
+        use crate::models::_entities::{
+            categories, customers, order_items, orders, product_variants, products,
+        };
+        // Children first, so no row is left pointing at a deleted one.
+        truncate_table(&ctx.db, order_items::Entity).await?;
+        truncate_table(&ctx.db, orders::Entity).await?;
+        truncate_table(&ctx.db, customers::Entity).await?;
+        truncate_table(&ctx.db, product_variants::Entity).await?;
+        truncate_table(&ctx.db, products::Entity).await?;
+        truncate_table(&ctx.db, categories::Entity).await?;
         truncate_table(&ctx.db, users::Entity).await?;
         Ok(())
     }

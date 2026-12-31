@@ -1,0 +1,22 @@
+/* Newsroom: serif headlines, hard edges, one ink colour for what is live. */
+:root {
+  --d-accent: light-dark(#9d174d, #f9a8d4);
+  --d-radius: 3px;
+  --d-head: 'Iowan Old Style', Charter, 'Palatino Linotype', Georgia, serif;
+}
+main h1 { font-size: 2.1rem; }
+header + * { min-width: 0; }
+main header { border-bottom: 3px double var(--d-line); padding-bottom: 0.6rem; }
+main table td:nth-child(3) { font-family: var(--d-head); font-size: 1rem; }
+.min-h-screen > aside { border-right: 3px double var(--d-line) !important; }
+.cms-google { max-width: 38rem; font-family: Arial, sans-serif; }
+.cms-google cite { font-style: normal; font-size: 0.8rem; color: var(--d-muted); display: block; }
+.cms-google b { display: block; font-size: 1.2rem; font-weight: 400; color: light-dark(#1a0dab, #8ab4f8); }
+.cms-checks { list-style: none; padding: 0; margin: 0.75rem 0 0; font-size: 0.85rem; }
+.cms-checks li { display: flex; gap: 0.5rem; align-items: center; padding: 0.15rem 0; }
+.cms-article { max-width: 68ch; font-family: var(--d-head); font-size: 1.05rem; line-height: 1.7; }
+.cms-article h3 { font-size: 1.8rem; line-height: 1.2; margin-bottom: 0.6rem; }
+.cms-week { display: grid; grid-template-columns: repeat(7, minmax(7rem, 1fr)); gap: 0.4rem; }
+.cms-day { border: 1px solid var(--d-line); min-height: 6rem; padding: 0.4rem; font-size: 0.78rem; }
+.cms-day > span { color: var(--d-muted); display: block; margin-bottom: 0.3rem; }
+.cms-day a { display: block; font-family: var(--d-head); color: var(--d-accent); margin-bottom: 0.3rem; }

@@ -6,6 +6,10 @@ mod m20220101_000001_users;
 mod m20261228_044433_categories;
 mod m20261228_044621_products;
 mod m20261228_044809_admin_changes;
+mod m20261231_000001_ecommerce;
+mod m20261231_000002_demo_tables;
+mod m20261231_000003_credit_and_receipts;
+mod spec;
 pub struct Migrator;
 
 #[async_trait::async_trait]
@@ -16,6 +20,9 @@ impl MigratorTrait for Migrator {
             Box::new(m20261228_044433_categories::Migration),
             Box::new(m20261228_044621_products::Migration),
             Box::new(m20261228_044809_admin_changes::Migration),
+            Box::new(m20261231_000001_ecommerce::Migration),
+            Box::new(m20261231_000002_demo_tables::Migration),
+            Box::new(m20261231_000003_credit_and_receipts::Migration),
             // inject-above (do not remove this comment)
         ]
     }

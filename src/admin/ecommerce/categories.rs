@@ -4,9 +4,11 @@ use crate::models::_entities::categories::{ActiveModel, Entity};
 
 pub fn resource() -> Resource {
     Resource::new::<Entity, ActiveModel>("categories", "Categories")
-        // Everyone let into the panel may do everything here: narrow it as needed.
-        .authorize(|_, _, _| async { true })
         .field(Field::text("name").searchable().sortable())
-        .field(Field::datetime("created_at").sortable())
+        .field(Field::belongs_to("parent_id", "categories", "name"))
+        .field(Field::datetime("created_at").readonly().sortable())
         .has_many("products", "category_id")
+        .tree("parent_id")
+        .icon("heroicon:folder")
+        .with(super::catalog)
 }

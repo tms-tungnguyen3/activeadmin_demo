@@ -17,6 +17,10 @@ pub struct Model {
     pub active: bool,
     pub published_on: Option<Date>,
     pub category_id: i64,
+    pub image: Option<String>,
+    pub cost: Option<i64>,
+    pub photos: Option<Json>,
+    pub deleted_at: Option<DateTimeWithTimeZone>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -29,10 +33,26 @@ pub enum Relation {
         on_delete = "Cascade"
     )]
     Categories,
+    #[sea_orm(has_many = "super::product_variants::Entity")]
+    ProductVariants,
+    #[sea_orm(has_many = "super::reviews::Entity")]
+    Reviews,
 }
 
 impl Related<super::categories::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Categories.def()
+    }
+}
+
+impl Related<super::product_variants::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::ProductVariants.def()
+    }
+}
+
+impl Related<super::reviews::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Reviews.def()
     }
 }
