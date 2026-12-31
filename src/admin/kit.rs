@@ -424,6 +424,7 @@ impl Plugin for StockLevel {
 
 /// A panel's sidebar in the order its business works, under the dashboard:
 /// the sections given, then the accounts. `@key` names a page of the panel.
+#[must_use]
 pub fn menu(sections: &[(&str, &[&str])]) -> Menu {
     let admin: (&str, &[&str]) = ("Settings", &["staff"]);
     sections.iter().chain([&admin]).fold(
