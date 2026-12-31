@@ -27,7 +27,6 @@ pub fn resource() -> Resource {
         .soft_delete("deleted_at")
         .versions(20)
         .exportable()
-        .importable(&["name", "price", "description", "active"])
         .has_many("reviews", "product_id")
         .field(Field::boolean("active").filterable())
         .field(Field::date("published_on").sortable())

@@ -5,7 +5,11 @@
 pub mod _entities;
 pub mod accounts;
 pub mod admin_changes;
+pub mod admin_comments;
+pub mod admin_locks;
+pub mod admin_notifications;
 pub mod admin_versions;
+pub mod admin_views;
 pub mod assets;
 pub mod attendance_records;
 pub mod attendances;

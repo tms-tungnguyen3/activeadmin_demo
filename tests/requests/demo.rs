@@ -3,7 +3,7 @@
 use activeadmin_demo::{
     app::App,
     models::{
-        _entities::{orders, users as accounts},
+        _entities::{admin_comments, admin_notifications, orders, users as accounts},
         users,
     },
     seed,
@@ -36,6 +36,15 @@ async fn a_reset_puts_the_data_and_the_accounts_back() {
             orders_seeded
         );
         assert_eq!(accounts::Entity::find().count(&ctx.db).await.unwrap(), 3);
+        for count in [
+            admin_comments::Entity::find().count(&ctx.db).await.unwrap(),
+            admin_notifications::Entity::find()
+                .count(&ctx.db)
+                .await
+                .unwrap(),
+        ] {
+            assert!(count > 0);
+        }
 
         for email in seed::ACCOUNTS {
             let response = request

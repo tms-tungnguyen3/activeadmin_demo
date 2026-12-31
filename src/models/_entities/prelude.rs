@@ -2,7 +2,11 @@
 
 pub use super::accounts::Entity as Accounts;
 pub use super::admin_changes::Entity as AdminChanges;
+pub use super::admin_comments::Entity as AdminComments;
+pub use super::admin_locks::Entity as AdminLocks;
+pub use super::admin_notifications::Entity as AdminNotifications;
 pub use super::admin_versions::Entity as AdminVersions;
+pub use super::admin_views::Entity as AdminViews;
 pub use super::assets::Entity as Assets;
 pub use super::attendance_records::Entity as AttendanceRecords;
 pub use super::attendances::Entity as Attendances;

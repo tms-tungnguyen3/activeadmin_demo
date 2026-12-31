@@ -14,6 +14,7 @@ pub mod education;
 pub mod erp;
 mod home;
 pub mod hr;
+pub mod live;
 pub mod saas;
 pub mod say;
 pub mod stock;
