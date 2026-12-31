@@ -7,17 +7,21 @@ use serde::{Deserialize, Serialize};
 #[sea_orm(table_name = "orders")]
 pub struct Model {
     #[sea_orm(primary_key)]
-    pub id: i32,
+    pub id: i64,
+    pub created_at: DateTimeWithTimeZone,
+    pub updated_at: DateTimeWithTimeZone,
     #[sea_orm(unique)]
     pub code: String,
-    pub customer_id: i32,
-    pub stage: String,
-    pub total_cents: i64,
-    pub paid: bool,
-    pub placed_at: DateTimeWithTimeZone,
-    pub deliver_on: Option<Date>,
+    pub customer_id: i64,
+    pub status: String,
+    pub ordered_at: DateTimeWithTimeZone,
+    pub discount: i64,
+    pub subtotal: i64,
+    pub tax: i64,
+    pub total: i64,
     #[sea_orm(column_type = "Text", nullable)]
     pub note: Option<String>,
+    pub coupon_id: Option<i64>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -27,11 +31,17 @@ pub enum Relation {
         from = "Column::CustomerId",
         to = "super::customers::Column::Id",
         on_update = "NoAction",
-        on_delete = "Cascade"
+        on_delete = "Restrict"
     )]
     Customers,
     #[sea_orm(has_many = "super::order_items::Entity")]
     OrderItems,
+    #[sea_orm(has_many = "super::payments::Entity")]
+    Payments,
+    #[sea_orm(has_many = "super::refunds::Entity")]
+    Refunds,
+    #[sea_orm(has_many = "super::shipments::Entity")]
+    Shipments,
 }
 
 impl Related<super::customers::Entity> for Entity {
@@ -43,5 +53,23 @@ impl Related<super::customers::Entity> for Entity {
 impl Related<super::order_items::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::OrderItems.def()
+    }
+}
+
+impl Related<super::payments::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Payments.def()
+    }
+}
+
+impl Related<super::refunds::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Refunds.def()
+    }
+}
+
+impl Related<super::shipments::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Shipments.def()
     }
 }

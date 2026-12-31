@@ -1,0 +1,20 @@
+/* Storefront: indigo back office, deep sidebar, coral for what waits on us. */
+:root {
+  --d-accent: light-dark(#3730a3, #a5b4fc);
+  --d-radius: 14px;
+  --d-warn: light-dark(#c2410c, #fdba74);
+  --d-head: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+}
+.min-h-screen > aside { --d-side: #1e1b4b; background: var(--d-side) !important; border-color: var(--d-side) !important; }
+.min-h-screen > aside, .min-h-screen > aside a, .min-h-screen > aside button, .min-h-screen > aside span, .min-h-screen > aside svg { color: #c7d2fe !important; }
+.min-h-screen > aside a:hover, .min-h-screen > aside a[aria-current='page'] { background: #312e81 !important; }
+.min-h-screen > aside a[aria-current='page'] * , .min-h-screen > aside a[aria-current='page'] { color: #fff !important; }
+main { background: light-dark(#f6f6fb, transparent); }
+
+.shop-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; padding: 1rem; }
+.shop-item { border: 1px solid var(--d-line); border-radius: var(--d-radius); overflow: hidden; background: var(--d-surface); display: block; }
+.shop-item:hover { border-color: var(--d-accent); }
+.shop-shot { aspect-ratio: 1; width: 100%; object-fit: cover; display: grid; place-items: center; font-size: 2rem; font-weight: 700;
+  color: var(--d-accent); background: color-mix(in srgb, var(--d-accent) 9%, transparent); }
+.shop-item div { padding: 0.7rem 0.8rem; }
+.shop-item strong { display: block; font-family: var(--d-head); }

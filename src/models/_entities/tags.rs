@@ -7,28 +7,21 @@ use serde::{Deserialize, Serialize};
 #[sea_orm(table_name = "tags")]
 pub struct Model {
     #[sea_orm(primary_key)]
-    pub id: i32,
+    pub id: i64,
+    pub created_at: DateTimeWithTimeZone,
+    pub updated_at: DateTimeWithTimeZone,
     #[sea_orm(unique)]
     pub name: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
-    #[sea_orm(has_many = "super::product_tags::Entity")]
-    ProductTags,
+    #[sea_orm(has_many = "super::post_tags::Entity")]
+    PostTags,
 }
 
-impl Related<super::product_tags::Entity> for Entity {
+impl Related<super::post_tags::Entity> for Entity {
     fn to() -> RelationDef {
-        Relation::ProductTags.def()
-    }
-}
-
-impl Related<super::products::Entity> for Entity {
-    fn to() -> RelationDef {
-        super::product_tags::Relation::Products.def()
-    }
-    fn via() -> Option<RelationDef> {
-        Some(super::product_tags::Relation::Tags.def().rev())
+        Relation::PostTags.def()
     }
 }

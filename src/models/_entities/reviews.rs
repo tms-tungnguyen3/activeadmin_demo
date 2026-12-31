@@ -7,15 +7,15 @@ use serde::{Deserialize, Serialize};
 #[sea_orm(table_name = "reviews")]
 pub struct Model {
     #[sea_orm(primary_key)]
-    pub id: i32,
-    pub product_id: i32,
-    pub customer_id: i32,
-    pub rating: i32,
-    pub title: String,
+    pub id: i64,
+    pub created_at: DateTimeWithTimeZone,
+    pub updated_at: DateTimeWithTimeZone,
+    pub product_id: i64,
+    pub customer_id: i64,
+    pub rating: i64,
     #[sea_orm(column_type = "Text", nullable)]
     pub body: Option<String>,
-    pub approved: bool,
-    pub created_at: DateTimeWithTimeZone,
+    pub status: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -25,7 +25,7 @@ pub enum Relation {
         from = "Column::CustomerId",
         to = "super::customers::Column::Id",
         on_update = "NoAction",
-        on_delete = "Cascade"
+        on_delete = "Restrict"
     )]
     Customers,
     #[sea_orm(
@@ -33,7 +33,7 @@ pub enum Relation {
         from = "Column::ProductId",
         to = "super::products::Column::Id",
         on_update = "NoAction",
-        on_delete = "Cascade"
+        on_delete = "Restrict"
     )]
     Products,
 }

@@ -13,10 +13,12 @@ async fn login(State(ctx): State<AppContext>, Json(params): Json<LoginParams>) -
     }
     let jwt = ctx.config.get_jwt_config()?;
     // A server fault, not a wrong password: `JWT_SECRET` has to be base64.
-    let token = user.generate_jwt(&jwt.secret, jwt.expiration).map_err(|error| {
-        tracing::error!(%error, "couldn't sign a token; is JWT_SECRET base64?");
-        Error::InternalServerError
-    })?;
+    let token = user
+        .generate_jwt(&jwt.secret, jwt.expiration)
+        .map_err(|error| {
+            tracing::error!(%error, "couldn't sign a token; is JWT_SECRET base64?");
+            Error::InternalServerError
+        })?;
     format::json(serde_json::json!({ "token": token, "pid": user.pid, "name": user.name }))
 }
 

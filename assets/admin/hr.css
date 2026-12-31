@@ -1,0 +1,23 @@
+/* People: soft teal, round shapes, room to breathe. */
+:root {
+  --d-accent: light-dark(#0f766e, #5eead4);
+  --d-radius: 18px;
+  --d-head: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+}
+.min-h-screen > aside { background: light-dark(#ecfdf8, #0b1f1c) !important; }
+.min-h-screen > aside a { border-radius: 999px; }
+main { background: light-dark(#f7fbfa, transparent); }
+.hr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1rem; padding: 1rem; }
+.hr-person { text-align: center; border: 1px solid var(--d-line); border-radius: var(--d-radius); padding: 1.1rem 0.8rem; background: var(--d-surface); display: block; }
+.hr-person:hover { border-color: var(--d-accent); }
+.hr-person .d-avatar { width: 3.5rem; height: 3.5rem; font-size: 1rem; margin-bottom: 0.5rem; }
+.hr-person strong { display: block; }
+.hr-ring { --share: 0; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px;
+  background: conic-gradient(var(--d-accent) calc(var(--share) * 1turn), var(--d-line) 0); }
+.hr-ring span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--d-surface); font-size: 0.75rem; font-weight: 700; }
+.hr-team { margin: 0; padding: 0 0 0 1.25rem; border-left: 2px solid var(--d-line); list-style: none; }
+.hr-team .hr-members { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 1rem; }
+.hr-member { display: flex; align-items: center; gap: 0.45rem; border: 1px solid var(--d-line); border-radius: 999px; padding: 0.2rem 0.8rem 0.2rem 0.2rem; }
+.hr-day { width: 1.5rem; height: 1.5rem; border-radius: 6px; display: inline-block; background: var(--d-line); }
+.hr-day.full { background: var(--d-accent); }
+.hr-day.short { background: color-mix(in srgb, var(--d-accent) 45%, var(--d-line)); }

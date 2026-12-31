@@ -47,7 +47,10 @@ impl ActiveModelBehavior for super::_entities::users::ActiveModel {
     where
         C: ConnectionTrait,
     {
-        self.validate()?;
+        // An edit that leaves the name or email alone has nothing to check there.
+        if insert || !(self.name.is_not_set() || self.email.is_not_set()) {
+            self.validate()?;
+        }
         if insert {
             let mut this = self;
             this.pid = ActiveValue::Set(Uuid::new_v4());
