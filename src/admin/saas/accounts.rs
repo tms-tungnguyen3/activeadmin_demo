@@ -8,13 +8,16 @@ pub(super) fn accounts() -> Resource {
         .field(kit::name("name").required())
         .field(Field::email("email").unique().searchable().required())
         .field(kit::name("company"))
-        .field(kit::pick(
-            "status",
-            &[
-                ("active", "Active", Tone::Success),
-                ("suspended", "Suspended", Tone::Danger),
-            ],
-        ))
+        .field(
+            kit::pick(
+                "status",
+                &[
+                    ("active", "Active", Tone::Success),
+                    ("suspended", "Suspended", Tone::Danger),
+                ],
+            )
+            .default("active"),
+        )
         .has_many("subscriptions", "account_id")
         .has_many("payment_methods", "account_id")
         .has_many("usage_metrics", "account_id")

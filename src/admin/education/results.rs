@@ -63,7 +63,7 @@ pub(super) fn certify() -> CustomAction {
 }
 
 pub(super) fn grades_resource() -> Resource {
-    let score = |key: &str| Field::number(key).min(0).max(100).sortable();
+    let score = |key: &str| Field::number(key).min(0).max(100).default(0).sortable();
     let resource = table!(grades, "grades", "Grades")
         .field(Field::belongs_to("enrollment_id", "enrollments", "id").readonly())
         .field(score("assignment"))
@@ -104,7 +104,7 @@ pub(super) fn grades_resource() -> Resource {
         "grades",
         &[step("publish", "Publish grades", &["draft"], "published")],
     );
-    open(resource, "Results", "chart-bar", Access::Work)
+    open(resource, "Results", "chart-bar", Access::Amend)
 }
 
 pub(super) fn certificates() -> Resource {

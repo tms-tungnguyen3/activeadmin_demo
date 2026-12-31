@@ -16,6 +16,7 @@ pub struct Model {
     pub days: i64,
     pub reason: Option<String>,
     pub status: String,
+    pub kind: String,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

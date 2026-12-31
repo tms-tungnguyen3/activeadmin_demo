@@ -12,7 +12,7 @@ use crate::{
     admin::{cms::slugify, kit, stock},
     models::{
         _entities::{
-            attendances, employees, inventory_levels, orders, product_variants, products,
+            attendances, employees, holidays, inventory_levels, orders, product_variants, products,
             purchase_order_items, purchase_orders, users as user_entity,
         },
         users,
@@ -93,6 +93,7 @@ pub async fn seed(ctx: &AppContext) -> Result<()> {
     match_stock(&txn).await?;
     mark_received(&txn).await?;
     older_attendance(&txn).await?;
+    public_holidays(&txn).await?;
     txn.commit().await?;
     println!("Sample rows for the six panels are in place.");
     Ok(())
@@ -100,8 +101,8 @@ pub async fn seed(ctx: &AppContext) -> Result<()> {
 
 /// A staff and a viewer account, to show what each role may do.
 pub async fn accounts(ctx: &AppContext, password: &str) -> Result<()> {
-    for role in ["staff", "viewer"] {
-        let email = format!("{role}@example.com");
+    for (who, role) in [("demo", "admin"), ("staff", "staff"), ("viewer", "viewer")] {
+        let email = format!("{who}@example.com");
         if users::Model::find_by_email(&ctx.db, &email).await.is_ok() {
             continue;
         }
@@ -114,7 +115,7 @@ pub async fn accounts(ctx: &AppContext, password: &str) -> Result<()> {
             },
         )
         .await?;
-        let user = users::Model::find_by_email(&ctx.db, &format!("{role}@example.com")).await?;
+        let user = users::Model::find_by_email(&ctx.db, &format!("{who}@example.com")).await?;
         let mut user: user_entity::ActiveModel = user.into();
         user.role = sea_orm::Set(Some(role.to_string()));
         user_entity::Entity::update(user).exec(&ctx.db).await?;
@@ -1173,6 +1174,34 @@ async fn mark_received(txn: &DatabaseTransaction) -> Result<()> {
             kit::update(txn, "purchase_order_items", line.id, all)
                 .await
                 .map_err(fail)?;
+        }
+    }
+    Ok(())
+}
+
+/// The holidays that fall on the same date every year.
+async fn public_holidays(txn: &DatabaseTransaction) -> Result<()> {
+    if holidays::Entity::find().one(txn).await?.is_some() {
+        return Ok(());
+    }
+    let year = today().year();
+    for year in [year, year + 1] {
+        for (month, date, name) in [
+            (1, 1, "New Year's Day"),
+            (4, 30, "Reunification Day"),
+            (5, 1, "Labour Day"),
+            (9, 2, "National Day"),
+        ] {
+            let Some(day) = chrono::NaiveDate::from_ymd_opt(year, month, date) else {
+                continue;
+            };
+            kit::insert(
+                txn,
+                "holidays",
+                vec![("day", day.into()), ("name", name.into())],
+            )
+            .await
+            .map_err(fail)?;
         }
     }
     Ok(())

@@ -3,6 +3,7 @@
 mod attendance;
 mod dashboard;
 mod employees;
+mod holidays;
 mod leave;
 mod organization;
 mod pages;
@@ -24,7 +25,8 @@ pub fn panel() -> ActiveAdmin {
         .resource(leave::leave_resource())
         .resource(attendance::schedules())
         .resource(pay::payroll_resource())
-        .resource(pay::reviews());
+        .resource(pay::reviews())
+        .resource(holidays::resource());
     skin!(
         pages::pages(dashboard::cards(panel)).view_type("directory", "Directory"),
         "hr"

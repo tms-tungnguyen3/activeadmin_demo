@@ -204,7 +204,7 @@ impl Task for SeedDemo {
     async fn run(&self, ctx: &AppContext, vars: &task::Vars) -> Result<()> {
         shop(ctx).await?;
         super::seed_more::seed(ctx).await?;
-        // `password:...` also makes a staff and a viewer account.
+        // `password:...` also makes the admin, staff and viewer accounts.
         if let Ok(password) = vars.cli_arg("password") {
             super::seed_more::accounts(ctx, password).await?;
         }

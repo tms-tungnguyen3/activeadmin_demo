@@ -36,6 +36,10 @@ pub enum Access {
     Setup,
     /// Only admins see it.
     Private,
+    /// A look at records kept elsewhere: nobody writes here.
+    View,
+    /// Rows the system makes: staff and admins edit them, nobody adds or removes.
+    Amend,
 }
 
 pub fn open(resource: Resource, group: &str, icon: &str, access: Access) -> Resource {
@@ -48,6 +52,11 @@ pub fn open(resource: Resource, group: &str, icon: &str, access: Access) -> Reso
         .icon(format!("heroicon:{icon}"))
         .authorize(move |ctx, pid, action| async move {
             match (role(&ctx, &pid).await, access) {
+                (Some(_), Access::View) => action == Action::Read,
+                (Some(Role::Admin | Role::Staff), Access::Amend) => {
+                    matches!(action, Action::Read | Action::Update)
+                }
+                (Some(Role::Viewer), Access::Amend) => action == Action::Read,
                 (Some(Role::Admin), _) => true,
                 (Some(Role::Staff), Access::Work) => action != Action::Delete,
                 (Some(Role::Staff), Access::Setup) => action == Action::Read,

@@ -15,6 +15,7 @@ pub mod erp;
 mod home;
 pub mod hr;
 pub mod saas;
+pub mod say;
 pub mod stock;
 
 use activeadmin::{ActiveAdmin, Context};

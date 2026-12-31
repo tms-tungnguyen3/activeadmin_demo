@@ -21,6 +21,7 @@ pub use super::employees::Entity as Employees;
 pub use super::enrollments::Entity as Enrollments;
 pub use super::exams::Entity as Exams;
 pub use super::grades::Entity as Grades;
+pub use super::holidays::Entity as Holidays;
 pub use super::inventory_levels::Entity as InventoryLevels;
 pub use super::inventory_transactions::Entity as InventoryTransactions;
 pub use super::leave_requests::Entity as LeaveRequests;

@@ -21,6 +21,7 @@ pub fn resource() -> Resource {
         .field(
             Field::number("stock")
                 .min(0)
+                .default(0)
                 .sortable()
                 .filterable()
                 .registered_component("stock-level"),

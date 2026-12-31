@@ -9,7 +9,7 @@ pub(super) fn skus() -> Resource {
         .field(Field::text("color").readonly())
         .field(kit::vnd("price").readonly())
         .has_many("inventory_levels", "variant_id");
-    open(resource, "Catalog", "qr-code", Access::Setup)
+    open(resource, "Catalog", "qr-code", Access::View)
 }
 
 pub(super) fn warehouse_resource() -> Resource {

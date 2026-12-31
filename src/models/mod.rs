@@ -24,6 +24,7 @@ pub mod employees;
 pub mod enrollments;
 pub mod exams;
 pub mod grades;
+pub mod holidays;
 pub mod inventory_levels;
 pub mod inventory_transactions;
 pub mod leave_requests;

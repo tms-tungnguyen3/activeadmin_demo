@@ -115,7 +115,7 @@ pub(super) fn inventory() -> Resource {
         })
         .count_scopes()
         .exportable();
-    open(resource, "Stock", "archive-box", Access::Setup)
+    open(resource, "Stock", "archive-box", Access::Amend)
 }
 
 pub(super) fn transactions() -> Resource {

@@ -1,8 +1,9 @@
+use super::holidays::working_days;
 use super::PATH;
 use crate::admin::kit::{self, flow, open, step, Access, Done};
 use crate::models::_entities::leave_requests;
 use activeadmin::{Field, Resource, Tone};
-use chrono::{Datelike, NaiveDate};
+use chrono::NaiveDate;
 use sea_orm::{ColumnTrait, Condition, DatabaseTransaction, EntityTrait, QueryFilter};
 
 pub(super) const REVIEW: &[kit::Choice] = &[
@@ -35,16 +36,13 @@ pub(super) fn approve(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<
             return Err("overlaps leave already approved".into());
         }
         let left: i64 = kit::get(txn, "employees", employee, "leave_days").await?;
-        if days > left {
+        if asked.kind == "annual" && days > left {
             return Err(format!("only {left} days of leave left"));
         }
-        kit::update(
-            txn,
-            "employees",
-            employee,
-            vec![("leave_days", (left - days).into())],
-        )
-        .await?;
+        if asked.kind == "annual" {
+            let left = vec![("leave_days", (left - days).into())];
+            kit::update(txn, "employees", employee, left).await?;
+        }
         Ok(())
     })
 }
@@ -52,6 +50,10 @@ pub(super) fn approve(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<
 /// Gives the days of an approved leave back.
 pub(super) fn call_off(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<'_> {
     Box::pin(async move {
+        let kind: String = kit::get(txn, "leave_requests", id, "kind").await?;
+        if kind != "annual" {
+            return Ok(());
+        }
         let days: i64 = kit::get(txn, "leave_requests", id, "days").await?;
         let employee: i64 = kit::get(txn, "leave_requests", id, "employee_id").await?;
         let left: i64 = kit::get(txn, "employees", employee, "leave_days").await?;
@@ -67,6 +69,16 @@ pub(super) fn leave_resource() -> Resource {
         .field(Field::date("starts_on").sortable().required())
         .field(Field::date("ends_on").required())
         .field(Field::number("days").readonly())
+        .field(
+            kit::pick(
+                "kind",
+                &[
+                    ("annual", "Annual leave", Tone::Info),
+                    ("unpaid", "Unpaid leave", Tone::Neutral),
+                ],
+            )
+            .default("annual"),
+        )
         .field(Field::text("reason"))
         .field(kit::status(REVIEW))
         .before_save(|mut form| async move {
@@ -91,11 +103,7 @@ pub(super) fn leave_resource() -> Resource {
             {
                 return Err("Only a pending request can be edited".into());
             }
-            let days = from
-                .iter_days()
-                .take_while(|day| *day <= to)
-                .filter(|day| day.weekday().number_from_monday() <= 5)
-                .count() as i64;
+            let days = working_days(&form.ctx.db, from, to).await?.len() as i64;
             if days == 0 {
                 return Err("The leave covers no working day".into());
             }

@@ -61,6 +61,10 @@ resources:
         delivered: "Đã giao"
         cancelled: "Đã hủy"
         refunded: "Đã hoàn"
+      size:
+        small: "Dưới 1 triệu"
+        medium: "1 đến 5 triệu"
+        large: "Trên 5 triệu"
     actions:
       confirm: "Xác nhận"
       process: "Bắt đầu đóng gói"
@@ -72,6 +76,10 @@ resources:
       pending: "Chờ xử lý"
       open: "Đang xử lý"
       delivered: "Đã giao"
+    filters:
+      size: "Giá trị đơn"
+    sections:
+      Amounts: "Số tiền"
   customers:
     label: "Khách hàng"
     fields:
@@ -87,8 +95,8 @@ resources:
       kind: "Loại"
       value: "Giá trị"
       min_total: "Đơn tối thiểu"
-      expires_on: "Ngày hết hạn"
-      active: "Đang hoạt động"
+      expires_on: "Hết hạn"
+      active: "Đang bán"
     options:
       kind:
         percent: "Phần trăm"
@@ -161,7 +169,7 @@ resources:
       price: "Giá"
       cost: "Giá vốn"
       photos: "Bộ ảnh"
-      active: "Đang hoạt động"
+      active: "Đang bán"
       published_on: "Ngày đăng"
       created_at: "Ngày tạo"
     scopes:
@@ -175,7 +183,7 @@ resources:
       size: "Kích cỡ"
       color: "Màu"
       price: "Giá"
-      stock: "Kho"
+      stock: "Tồn kho"
       units: "Số lượng"
     actions:
       receive: "Nhập thêm hàng"
@@ -205,18 +213,18 @@ resources:
       approve: "Duyệt"
       reject: "Từ chối"
   stock_movements:
-    label: "Tồn kho"
+    label: "Lịch sử kho"
     fields:
-      variant_id: "Biến thể"
+      variant_id: "Mã hàng"
       change: "Thay đổi"
       reason: "Lý do"
       reference: "Tham chiếu"
       created_at: "Ngày tạo"
   order_items:
-    label: "Dòng đơn hàng"
+    label: "Dòng hàng"
     fields:
       order_id: "Đơn hàng"
-      variant_id: "Biến thể"
+      variant_id: "Mã hàng"
       quantity: "Số lượng"
       unit_price: "Đơn giá"
       line_total: "Thành tiền"
@@ -234,10 +242,10 @@ resources:
   payment_methods:
     label: "Phương thức thanh toán"
     fields:
-      account_id: "Tài khoản"
+      account_id: "Người dùng"
       kind: "Loại"
       label: "Nhãn"
-      primary_method: "Phương thức chính"
+      primary_method: "Mặc định"
     options:
       kind:
         card: "Thẻ"
@@ -245,7 +253,7 @@ resources:
   usage_metrics:
     label: "Mức sử dụng"
     fields:
-      account_id: "Tài khoản"
+      account_id: "Người dùng"
       metric: "Chỉ số"
       amount: "Số tiền"
       measured_on: "Ngày đo"
@@ -255,8 +263,8 @@ resources:
       name: "Tên"
       price: "Giá"
       interval: "Chu kỳ"
-      seats: "Số người dùng"
-      active: "Đang hoạt động"
+      seats: "Số chỗ"
+      active: "Đang bán"
     options:
       interval:
         monthly: "Hằng tháng"
@@ -268,15 +276,16 @@ resources:
       name: "Tên"
       limit_value: "Giới hạn"
   subscriptions:
-    label: "Thuê bao"
+    label: "Đăng ký"
     fields:
-      account_id: "Tài khoản"
+      account_id: "Người dùng"
       plan_id: "Gói"
       status: "Trạng thái"
       trial_ends_on: "Hết dùng thử"
       renews_on: "Ngày gia hạn"
       canceled_on: "Ngày hủy"
       days: "Số ngày"
+      credit: "Số dư bù trừ"
     options:
       status:
         trialing: "Dùng thử"
@@ -300,7 +309,7 @@ resources:
     label: "Hóa đơn"
     fields:
       number: "Số"
-      subscription_id: "Thuê bao"
+      subscription_id: "Đăng ký"
       amount: "Số tiền"
       status: "Trạng thái"
       due_on: "Hạn trả"
@@ -318,7 +327,7 @@ resources:
     scopes:
       unpaid: "Chưa trả"
   saas_payments:
-    label: "Thanh toán"
+    label: "Giao dịch thanh toán"
     fields:
       invoice_id: "Hóa đơn"
       amount: "Số tiền"
@@ -329,9 +338,9 @@ resources:
         succeeded: "Thành công"
         failed: "Thất bại"
   subscription_events:
-    label: "Lịch sử thuê bao"
+    label: "Lịch sử đăng ký"
     fields:
-      subscription_id: "Thuê bao"
+      subscription_id: "Đăng ký"
       event: "Sự kiện"
       detail: "Chi tiết"
       created_at: "Ngày tạo"
@@ -343,11 +352,11 @@ resources:
       email: "Email"
       department_id: "Phòng ban"
       position_id: "Chức vụ"
-      schedule_id: "Hẹn đăng"
+      schedule_id: "Ca làm việc"
       hired_on: "Ngày vào làm"
       status: "Trạng thái"
       salary: "Lương"
-      leave_days: "Ngày phép còn"
+      leave_days: "Phép còn lại"
       month: "Tháng"
     options:
       status:
@@ -379,8 +388,8 @@ resources:
       employee_id: "Nhân viên"
       kind: "Loại"
       status: "Trạng thái"
-      starts_on: "Ngày bắt đầu"
-      ends_on: "Ngày kết thúc"
+      starts_on: "Từ ngày"
+      ends_on: "Đến ngày"
     options:
       kind:
         probation: "Thử việc"
@@ -398,7 +407,7 @@ resources:
     scopes:
       ending: "Hết hạn trong 30 ngày"
   employee_documents:
-    label: "Tài liệu"
+    label: "Hồ sơ"
     fields:
       employee_id: "Nhân viên"
       title: "Tiêu đề"
@@ -415,17 +424,21 @@ resources:
     label: "Đơn nghỉ phép"
     fields:
       employee_id: "Nhân viên"
-      starts_on: "Ngày bắt đầu"
-      ends_on: "Ngày kết thúc"
+      starts_on: "Từ ngày"
+      ends_on: "Đến ngày"
       days: "Số ngày"
       reason: "Lý do"
       status: "Trạng thái"
+      kind: "Loại nghỉ"
     options:
       status:
         pending: "Chờ xử lý"
         approved: "Đã duyệt"
         rejected: "Bị từ chối"
         canceled: "Đã hủy"
+      kind:
+        annual: "Phép năm"
+        unpaid: "Không lương"
     actions:
       approve: "Duyệt"
       reject: "Từ chối"
@@ -436,8 +449,8 @@ resources:
     label: "Ca làm việc"
     fields:
       name: "Tên"
-      starts_at: "Bắt đầu lúc"
-      ends_at: "Kết thúc lúc"
+      starts_at: "Bắt đầu"
+      ends_at: "Kết thúc"
   payrolls:
     label: "Bảng lương"
     fields:
@@ -446,7 +459,7 @@ resources:
       base: "Lương cơ bản"
       allowance: "Phụ cấp"
       deduction: "Khấu trừ"
-      net: "Thực lĩnh"
+      net: "Thực nhận"
       status: "Trạng thái"
     options:
       status:
@@ -460,7 +473,7 @@ resources:
       employee_id: "Nhân viên"
       period: "Kỳ"
       score: "Điểm"
-      comment: "Bình luận"
+      comment: "Nhận xét"
   posts:
     label: "Bài viết"
     fields:
@@ -472,8 +485,8 @@ resources:
       body: "Nội dung"
       cover: "Ảnh bìa"
       status: "Trạng thái"
-      publish_at: "Hẹn đăng lúc"
-      published_at: "Đăng lúc"
+      publish_at: "Hẹn đăng"
+      published_at: "Đã đăng lúc"
       views: "Lượt xem"
       seo_title: "Tiêu đề SEO"
       seo_description: "Mô tả SEO"
@@ -503,7 +516,7 @@ resources:
       slug: "Đường dẫn"
       body: "Nội dung"
       status: "Trạng thái"
-      updated_at: "Cập nhật lúc"
+      updated_at: "Ngày sửa"
     options:
       status:
         draft: "Nháp"
@@ -524,7 +537,7 @@ resources:
       approve: "Duyệt"
       spam: "Đánh dấu spam"
   assets:
-    label: "Thư viện ảnh"
+    label: "Thư viện"
     fields:
       title: "Tiêu đề"
       file: "Tệp"
@@ -533,9 +546,9 @@ resources:
     fields:
       name: "Tên"
       email: "Email"
-      bio: "Tiểu sử"
+      bio: "Giới thiệu"
   post_categories:
-    label: "Danh mục"
+    label: "Chuyên mục"
     fields:
       name: "Tên"
       slug: "Đường dẫn"
@@ -559,6 +572,7 @@ resources:
         approved: "Đã duyệt"
         received: "Đã nhận"
         canceled: "Đã hủy"
+        partial: "Nhận một phần"
     actions:
       submit: "Gửi duyệt"
       approve: "Duyệt"
@@ -575,17 +589,17 @@ resources:
     label: "Tồn kho"
     fields:
       warehouse_id: "Kho"
-      variant_id: "Biến thể"
+      variant_id: "Mã hàng"
       quantity: "Số lượng"
-      reorder_at: "Mức đặt lại"
+      reorder_at: "Ngưỡng đặt hàng"
     scopes:
       low: "Dưới mức đặt lại"
   receipts:
-    label: "Phiếu nhập kho"
+    label: "Phiếu nhập"
     fields:
       code: "Mã"
       warehouse_id: "Kho"
-      variant_id: "Biến thể"
+      variant_id: "Mã hàng"
       quantity: "Số lượng"
       status: "Trạng thái"
       note: "Ghi chú"
@@ -596,11 +610,11 @@ resources:
     actions:
       post: "Bài viết"
   issues:
-    label: "Phiếu xuất kho"
+    label: "Phiếu xuất"
     fields:
       code: "Mã"
       warehouse_id: "Kho"
-      variant_id: "Biến thể"
+      variant_id: "Mã hàng"
       quantity: "Số lượng"
       status: "Trạng thái"
       note: "Ghi chú"
@@ -616,7 +630,7 @@ resources:
       code: "Mã"
       warehouse_id: "Kho"
       target_warehouse_id: "Kho nhận"
-      variant_id: "Biến thể"
+      variant_id: "Mã hàng"
       quantity: "Số lượng"
       status: "Trạng thái"
       note: "Ghi chú"
@@ -627,11 +641,11 @@ resources:
     actions:
       post: "Bài viết"
   adjustments:
-    label: "Điều chỉnh kho"
+    label: "Kiểm kê điều chỉnh"
     fields:
       code: "Mã"
       warehouse_id: "Kho"
-      variant_id: "Biến thể"
+      variant_id: "Mã hàng"
       quantity: "Số lượng"
       status: "Trạng thái"
       note: "Ghi chú"
@@ -645,7 +659,7 @@ resources:
     label: "Giao dịch kho"
     fields:
       warehouse_id: "Kho"
-      variant_id: "Biến thể"
+      variant_id: "Mã hàng"
       change: "Thay đổi"
       reason: "Lý do"
       reference: "Tham chiếu"
@@ -658,17 +672,19 @@ resources:
       color: "Màu"
       price: "Giá"
   warehouses:
-    label: "Kho hàng"
+    label: "Kho"
     fields:
       name: "Tên"
       city: "Thành phố"
   purchase_order_items:
-    label: "Dòng mua hàng"
+    label: "Dòng đơn mua"
     fields:
-      purchase_order_id: "Đơn mua hàng"
-      variant_id: "Biến thể"
+      purchase_order_id: "Đơn mua"
+      variant_id: "Mã hàng"
       quantity: "Số lượng"
-      unit_cost: "Đơn giá mua"
+      unit_cost: "Giá nhập"
+      received: "Đã nhận"
+      units: "Số lượng"
     actions:
       receive_part: "Nhận một phần"
   students:
@@ -690,7 +706,7 @@ resources:
       code: "Mã"
       name: "Tên"
       fee: "Học phí"
-      active: "Đang hoạt động"
+      active: "Đang bán"
   subjects:
     label: "Môn học"
     fields:
@@ -700,8 +716,8 @@ resources:
     label: "Học kỳ"
     fields:
       name: "Tên"
-      starts_on: "Ngày bắt đầu"
-      ends_on: "Ngày kết thúc"
+      starts_on: "Từ ngày"
+      ends_on: "Đến ngày"
   classes:
     label: "Lớp học"
     fields:
@@ -716,8 +732,8 @@ resources:
     label: "Thời khóa biểu"
     fields:
       class_id: "Lớp"
-      starts_at: "Bắt đầu lúc"
-      ends_at: "Kết thúc lúc"
+      starts_at: "Bắt đầu"
+      ends_at: "Kết thúc"
       room: "Phòng"
   enrollments:
     label: "Ghi danh"
@@ -732,6 +748,7 @@ resources:
         approved: "Đã duyệt"
         enrolled: "Đang học"
         rejected: "Bị từ chối"
+        withdrawn: "Đã rút"
     actions:
       approve: "Duyệt"
       enroll: "Nhập học"
@@ -740,9 +757,9 @@ resources:
     scopes:
       pending: "Đang chờ"
   attendance_records:
-    label: "Chấm công"
+    label: "Điểm danh"
     fields:
-      enrollment_id: "Lượt ghi danh"
+      enrollment_id: "Ghi danh"
       day: "Ngày"
       status: "Trạng thái"
     options:
@@ -757,12 +774,12 @@ resources:
       title: "Tiêu đề"
       held_on: "Ngày thi"
   grades:
-    label: "Điểm"
+    label: "Điểm số"
     fields:
-      enrollment_id: "Lượt ghi danh"
+      enrollment_id: "Ghi danh"
       assignment: "Bài tập"
       midterm: "Giữa kỳ"
-      final_score: "Điểm cuối kỳ"
+      final_score: "Cuối kỳ"
       total: "Tổng cộng"
       status: "Trạng thái"
     options:
@@ -776,12 +793,12 @@ resources:
     label: "Chứng chỉ"
     fields:
       number: "Số"
-      enrollment_id: "Lượt ghi danh"
+      enrollment_id: "Ghi danh"
       issued_on: "Ngày cấp"
   tuition_payments:
     label: "Học phí"
     fields:
-      enrollment_id: "Lượt ghi danh"
+      enrollment_id: "Ghi danh"
       amount: "Số tiền"
       due_on: "Hạn trả"
       status: "Trạng thái"
@@ -791,11 +808,17 @@ resources:
         unpaid: "Chưa trả"
         paid: "Đã trả"
         overdue: "Quá hạn"
+        canceled: "Đã hủy"
     actions:
       paid: "Ghi nhận đã trả"
       overdue: "Đánh dấu quá hạn"
     scopes:
       late: "Nợ phí"
+  holidays:
+    label: "Ngày lễ"
+    fields:
+      day: "Ngày"
+      name: "Tên"
 cards:
   range_revenue: "Doanh thu trong khoảng"
   all_revenue: "Tổng doanh thu"
@@ -845,3 +868,9 @@ cards:
   collected: "Học phí đã thu"
   enrollment: "Ghi danh theo trạng thái"
   by_course: "Học viên theo khóa"
+  range_revenue.ranges.7: "7 ngày"
+  range_revenue.ranges.30: "30 ngày"
+  range_revenue.ranges.90: "90 ngày"
+view_types:
+  catalog: "Gian hàng"
+  directory: "Danh bạ"

@@ -157,4 +157,6 @@
 - Rút lớp hủy học phí chưa đóng; chứng chỉ cần đi học ít nhất 80%.
 - Tiếng Việt: `config/locales/vi.yml` và bảng chữ trong `assets/admin/base.js`.
 - Test: thêm `tests/requests/more_rules.rs` (gồm phân quyền staff/viewer).
-- Chưa làm: tiêu đề cột của bảng trên dashboard và thông báo lỗi nghiệp vụ còn tiếng Anh; lương chưa phân biệt nghỉ không lương; chưa có ngày lễ.
+- Ngày lễ (HR) không tính vào ngày phép và ngày công; đơn nghỉ có loại "không lương".
+- Thông báo lỗi nghiệp vụ được dịch ở `src/admin/say.rs`; câu mới phải thêm vào đó.
+- Chưa làm: tiêu đề cột của bảng trên dashboard và tên cột trong hộp thoại xuất file còn tiếng Anh (cần `activeadmin` hỗ trợ); chưa thử tải ảnh, nhập CSV, thùng rác, khôi phục phiên bản trên trình duyệt; chưa làm cho điện thoại.

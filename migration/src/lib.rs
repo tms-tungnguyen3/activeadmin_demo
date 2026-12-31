@@ -9,6 +9,7 @@ mod m20261228_044809_admin_changes;
 mod m20261231_000001_ecommerce;
 mod m20261231_000002_demo_tables;
 mod m20261231_000003_credit_and_receipts;
+mod m20261231_000004_holidays;
 mod spec;
 pub struct Migrator;
 
@@ -23,6 +24,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261231_000001_ecommerce::Migration),
             Box::new(m20261231_000002_demo_tables::Migration),
             Box::new(m20261231_000003_credit_and_receipts::Migration),
+            Box::new(m20261231_000004_holidays::Migration),
             // inject-above (do not remove this comment)
         ]
     }

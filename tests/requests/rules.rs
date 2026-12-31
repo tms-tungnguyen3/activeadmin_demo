@@ -16,7 +16,7 @@ use admin_demo::{
     },
     tasks::{daily::Daily, seed_demo::SeedDemo},
 };
-use chrono::{Duration, Utc};
+use chrono::{Datelike, Duration, Utc};
 use loco_rs::{app::AppContext, task::Task, testing::prelude::*};
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, EntityTrait, IntoActiveModel, PaginatorTrait, QueryFilter, Set,
@@ -349,6 +349,17 @@ async fn hr_keeps_leave_contracts_and_pay_consistent() {
             let (done, result) = run(&people, "contracts", "activate", &contract["id"]).await;
             assert_eq!(done, expected, "{result}");
         }
+
+        // A holiday is no leave day, and unpaid leave uses none.
+        let monday = today + Duration::days(21 - i64::from(today.weekday().num_days_from_monday()));
+        create(&people, "holidays", json!({ "day": monday.to_string(), "name": "Day off" })).await;
+        let from = (monday - today).num_days();
+        let mut asked = leave(from, from + 1);
+        asked["kind"] = json!("unpaid");
+        let unpaid = create(&people, "leave_requests", asked).await;
+        assert_eq!(unpaid["days"], 1, "{unpaid}");
+        ok(&people, "leave_requests", "approve", &unpaid["id"]).await;
+        assert_eq!(first_row(&people, "employees").await["leave_days"], 12);
 
         // A month with no attendance and no leave is not paid.
         let ids = [serde_json::from_value(employee["id"].clone()).unwrap()];

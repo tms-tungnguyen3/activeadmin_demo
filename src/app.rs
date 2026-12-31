@@ -21,7 +21,8 @@ pub struct App;
 #[async_trait]
 impl Hooks for App {
     async fn after_routes(router: axum::Router, ctx: &AppContext) -> Result<axum::Router> {
-        crate::admin::mount(router, ctx)
+        let router = crate::admin::mount(router, ctx)?;
+        Ok(router.layer(axum::middleware::from_fn(crate::admin::say::layer)))
     }
 
     /// Uploaded pictures go to `uploads/`.

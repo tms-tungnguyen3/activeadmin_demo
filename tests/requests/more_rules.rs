@@ -282,6 +282,18 @@ async fn each_panel_keeps_staff_and_viewers_to_their_part() {
             assert!(!rows(&client, resource, &[]).await.is_empty(), "{resource}");
         }
 
+        // Rows the system makes, or that live elsewhere, aren't typed in.
+        let boss = user(&ctx, "admin").await;
+        for (panel, resource) in [
+            (erp::panel(), "skus"),
+            (erp::panel(), "inventory_levels"),
+            (education::panel(), "grades"),
+        ] {
+            let client = mount(panel, &ctx, boss);
+            let (status, row) = client.create(resource, json!({})).await.unwrap();
+            assert_eq!(status.as_u16(), 403, "{resource}: {row}");
+        }
+
         // A viewer presses no workflow button.
         let billing = mount(saas::panel(), &ctx, viewer);
         let invoice =
