@@ -14,7 +14,22 @@ use activeadmin::ActiveAdmin;
 pub(super) const PATH: &str = "/admin-education";
 
 pub fn panel() -> ActiveAdmin {
-    let panel = kit::panel("Education Admin", PATH, "#0369a1")
+    let panel = kit::panel("Education Admin", PATH, "#1570ef")
+        .menu(kit::menu(&[
+            (
+                "Schedule",
+                &["@timetable", "class_schedules", "attendance_records"],
+            ),
+            ("Students", &["students", "enrollments", "tuition_payments"]),
+            (
+                "Teaching",
+                &["classes", "courses", "subjects", "semesters", "teachers"],
+            ),
+            (
+                "Results",
+                &["exams", "grades", "@gradebook", "certificates"],
+            ),
+        ]))
         .resource(people::students())
         .resource(people::teachers())
         .resource(curriculum::courses_resource())

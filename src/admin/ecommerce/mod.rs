@@ -19,7 +19,24 @@ use super::{kit, role, Role};
 pub const PATH: &str = "/admin-ecommerce";
 
 pub fn panel() -> ActiveAdmin {
-    let panel = kit::panel("E-commerce Admin", PATH, "#4f46e5")
+    let panel = kit::panel("E-commerce Admin", PATH, "#c4320a")
+        .menu(kit::menu(&[
+            (
+                "Orders",
+                &["orders", "@fulfilment", "payments", "shipments", "refunds"],
+            ),
+            (
+                "Catalog",
+                &[
+                    "products",
+                    "product_variants",
+                    "categories",
+                    "stock_movements",
+                    "@stock-report",
+                ],
+            ),
+            ("Customers", &["customers", "reviews", "coupons"]),
+        ]))
         .resource(orders::resource())
         .resource(customers::resource())
         .resource(extras::coupons())

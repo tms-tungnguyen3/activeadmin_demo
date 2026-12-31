@@ -4,7 +4,8 @@
 use std::{future::Future, pin::Pin, time::Duration};
 
 use activeadmin::{
-    Action, ActiveAdmin, Appearance, Change, CustomAction, Field, Id, Plugin, Resource, Tone,
+    Action, ActiveAdmin, Appearance, Change, CustomAction, Field, Id, Menu, Plugin, Resource,
+    Tone,
 };
 use loco_rs::hash::hash_password;
 use sea_orm::{
@@ -419,6 +420,25 @@ impl Plugin for StockLevel {
             include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/admin/stock-level.js")),
         )
     }
+}
+
+/// A panel's sidebar in the order its business works, under the dashboard:
+/// the sections given, then the accounts. `@key` names a page of the panel.
+pub fn menu(sections: &[(&str, &[&str])]) -> Menu {
+    let admin: (&str, &[&str]) = ("Settings", &["staff"]);
+    sections.iter().chain([&admin]).fold(
+        Menu::new(),
+        |menu, (label, items)| {
+            menu.section(label, |section| {
+                items
+                    .iter()
+                    .fold(section, |section, item| match item.strip_prefix('@') {
+                        Some(page) => section.page(page),
+                        None => section.resource(item),
+                    })
+            })
+        },
+    )
 }
 
 /// What every panel shares.

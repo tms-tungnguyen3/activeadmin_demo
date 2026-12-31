@@ -1,4 +1,4 @@
-//! The page at `/`: one tile for each panel.
+//! The page at `/`: one row for each panel.
 
 use axum::response::Html;
 
@@ -52,8 +52,6 @@ pub async fn page() -> Html<String> {
     ))
 }
 
-const FONTS: &str = "family=Bricolage+Grotesque:wght@800&family=Manrope:wght@500;800&\
-                     family=Nunito:wght@600;900&family=Playfair+Display:wght@900&\
-                     family=Barlow+Condensed:wght@600;800&family=Lora:wght@700";
+const FONTS: &str = "family=Plus+Jakarta+Sans:wght@400;500;600;700";
 
 const STYLE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/home.css"));

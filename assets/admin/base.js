@@ -129,7 +129,31 @@
    "Publish": "Đăng",
    "Drafts": "Bản nháp",
    "In review": "Chờ duyệt",
-   "Scheduled": "Đã hẹn"
+   "Scheduled": "Đã hẹn",
+   "Order lifecycle": "Vòng đời đơn hàng",
+   "Sales": "Doanh số",
+   "Subscription lifecycle": "Vòng đời đăng ký",
+   "Paying": "Trả phí",
+   "Share": "Tỷ trọng",
+   "Event": "Sự kiện",
+   "Date": "Ngày",
+   "Article": "Bài viết",
+   "Author": "Tác giả",
+   "Section": "Chuyên mục",
+   "Readers": "Lượt xem",
+   "Stage": "Giai đoạn",
+   "Orders": "Số đơn",
+   "Value": "Giá trị",
+   "Code": "Mã",
+   "Reason": "Lý do",
+   "Reference": "Chứng từ",
+   "Change": "Thay đổi",
+   "Class": "Lớp",
+   "Seats": "Chỗ",
+   "Filled": "Đã lấp",
+   "Room": "Phòng",
+   "Teacher": "Giáo viên",
+   "Time": "Giờ"
   };
   const vietnamese = () => document.documentElement.lang.startsWith('vi');
   const t = (text, values = {}) =>
@@ -238,29 +262,69 @@
 
   // A panel's own words and faces.
   const vi = (words) => Object.assign(VI, words);
-  const fonts = (families) => document.head.append(el('link', {
+  document.head.append(el('link', {
     rel: 'stylesheet',
-    href: `https://fonts.googleapis.com/css2?${families}&display=swap&subset=vietnamese`,
+    href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap&subset=vietnamese',
   }));
 
   // Dashboard pieces.
   const tile = (span, title, ...body) =>
     el('section', { class: `tile s${span}` }, title && el('h2', {}, ...[].concat(title)), body);
+  // Metric cards lead the page, the full width; the wide tile that shared their row takes it over.
   const board = (node, name, ...tiles) => {
-    node.replaceChildren(el('div', { class: `board ${name}` }, el('div', { class: 'board-grid' }, tiles)));
+    const list = tiles.flat().filter(Boolean);
+    const metrics = list.filter((x) => x.querySelector(':scope > .figures'));
+    const widen = (x) => { x.className = x.className.replace(/\bs\d+\b/, 's12'); };
+    metrics.forEach((x) => {
+      const before = list[list.indexOf(x) - 1];
+      widen(x);
+      if (before && !metrics.includes(before) && /\bs[5-9]\b/.test(before.className)) widen(before);
+    });
+    const rest = list.filter((x) => !metrics.includes(x));
+    node.replaceChildren(el('div', { class: `board ${name}` }, el('div', { class: 'board-grid' }, [...metrics, ...rest])));
   };
-  const fig = (label, value) => el('div', { class: 'fig' }, el('b', {}, value), el('span', {}, t(label)));
-  // An outline icon from the panel's own sprite.
-  const icon = (name) => {
-    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    mark.setAttribute('class', 'icon');
-    mark.setAttribute('viewBox', '0 0 24 24');
-    mark.setAttribute('aria-hidden', 'true');
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', `${base()}/static/icons/heroicons.svg#${name}`);
-    mark.append(use);
-    return mark;
+  // Line icons for the metric cards, 24 x 24.
+  const icons = {
+    money: 'M3 6h18v12H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M6 12h.01M18 12h.01',
+    box: 'M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10',
+    people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c1.8.9 3 3 3 5.5',
+    chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',
+    check: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12l3 3 5-6',
+    file: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6',
   };
+  const iconFor = [
+    ['money', ['Revenue, last {n} days', 'Average order', 'All-time sales', 'Annual recurring revenue', 'Monthly salaries', 'Stock value']],
+    ['box', ['Orders', 'SKUs']],
+    ['people', ['Employees', 'Active', 'Students', 'Teachers', 'Active subscriptions']],
+    ['clock', ['Leave waiting', 'Contracts ending soon', 'Below reorder point', 'Waiting for review', 'Churn']],
+    ['check', ['Leave approved', 'Orders to approve', 'Attendance', 'Trial conversion', 'Seats taken']],
+    ['file', ['Published in 30 days', 'Enrollments in 30 days', 'New in 30 days']],
+  ];
+  const icon = (label) => {
+    const found = iconFor.find(([, keys]) => keys.some((k) => t(k, { n: 30 }) === label || t(k, { n: 7 }) === label || t(k, { n: 90 }) === label));
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', icons[found ? found[0] : 'chart']);
+    svg.append(path);
+    return svg;
+  };
+  // `items` are [label, value, change, note], one card each.
+  const figures = (kind, items) => el('dl', { class: `figures ${kind}` }, items.filter(Boolean).map(([label, value, change, note]) =>
+    el('div', {}, el('dd', { class: 'icon' }, icon(label)), el('dt', {}, label), el('dd', { class: 'value' }, value),
+      (change || note) && el('dd', { class: 'note' }, change, note && el('span', {}, note)))));
+  // `items` are [label, count, colour, path].
+  const flow = (items) => el('ol', { class: 'flow' }, items.map(([label, count, colour, path]) => {
+    const body = [el('b', {}, count), el('span', {}, label)];
+    return el('li', { style: colour ? `--c:${colour}` : null }, path ? link(path, ...body) : el('div', {}, ...body));
+  }));
+  // `head` names the columns; a column in `numbers` is set right.
+  const table = (head, rows, numbers = []) => el('div', { style: 'overflow-x:auto' }, el('table', { class: 'd-grid' },
+    head && el('thead', {}, el('tr', {}, head.map((h, i) => el('th', { class: numbers.includes(i) ? 'n' : null }, h)))),
+    el('tbody', {}, rows.map((row) => el('tr', {}, row.map((cell, i) => el('td', { class: numbers.includes(i) ? 'n' : null }, cell)))))));
   // Up or down against an earlier figure; nothing when there is none to compare.
   // `points` compares two percentages, `inverse` is for figures better when low.
   const trend = (now, before, { points = false, inverse = false } = {}) => {
@@ -269,21 +333,15 @@
     const way = change === 0 ? 'flat' : change > 0 ? 'up' : 'down';
     const tone = way === 'flat' ? 'flat' : (change > 0) !== inverse ? 'good' : 'bad';
     const text = `${change > 0 ? '+' : ''}${change}${points ? ` ${t('pts')}` : '%'}`;
-    return el('span', { class: `trend ${tone}` }, icon(way === 'flat' ? 'minus' : `arrow-trending-${way}`), text);
+    return el('span', { class: `trend ${tone}` }, text);
   };
-  // A figure with its icon, and under it the trend or a line of context.
-  const stat = ({ label, value, mark, change, note, span, cls = '' }) =>
-    el('section', { class: `tile stat s${span} ${cls}` },
-      el('header', {}, el('span', {}, t(label)), el('i', { class: 'stat-icon' }, icon(mark))),
-      el('b', {}, value),
-      el('footer', {}, change, note && el('span', {}, note)));
   // `points` are [label, value] pairs; every mark says its own figure on hover.
   const bars = (points, format = short, colour) => {
     const top = Math.max(1, ...points.map((p) => p[1]));
     return el('div', {},
       el('div', { class: 'bars', role: 'img', 'aria-label': points.map((p) => `${p[0]}: ${format(p[1])}`).join(', ') },
-        points.map(([name, value], i) => el('i', { title: `${name}: ${format(value)}` },
-          el('b', { style: `--v:${(value / top) * 100}%;--i:${i}${colour ? `;--c:${colour}` : ''}` })))),
+        points.map(([name, value]) => el('i', { title: `${name}: ${format(value)}` },
+          el('b', { style: `--v:${(value / top) * 100}%${colour ? `;--c:${colour}` : ''}` })))),
       el('div', { class: 'axis' }, el('span', {}, points[0]?.[0] ?? ''), el('span', {}, points.at(-1)?.[0] ?? '')));
   };
   const svg = (tag, attrs = {}, ...children) => {
@@ -310,13 +368,11 @@
       el('li', {}, el('span', {}, name), el('strong', {}, shown ?? short(value)),
         el('i', {}, el('b', { style: `--v:${(value / top) * 100}%` })))));
   };
-  const ring = (share, label) =>
-    el('div', { class: 'ring', style: `--v:${share}`, role: 'img', 'aria-label': label ?? `${share}%` }, el('b', {}, `${share}%`));
   // `parts` are [name, value, colour].
   const split = (parts) => el('div', {},
     el('div', { class: 'split' }, parts.filter((p) => p[1]).map(([name, value, colour]) =>
       el('i', { style: `--v:${value};--c:${colour}`, title: `${name}: ${value}` }))),
     el('div', { class: 'legend' }, parts.map(([name, value, colour]) => el('span', { style: `--c:${colour}` }, `${name} ${value}`))));
 
-  window.demo = { t, vi, fonts, el, money, short, day, initials, words, base, link, picture, act, button, chip, meter, steps, workflow, empty, tile, board, fig, bars, area, rank, ring, split, icon, trend, stat };
+  window.demo = { t, vi, el, money, short, day, initials, words, base, link, picture, act, button, chip, meter, steps, workflow, empty, tile, board, figures, flow, table, bars, area, rank, split, trend };
 })();

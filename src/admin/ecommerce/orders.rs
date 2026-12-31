@@ -243,7 +243,11 @@ pub fn resource() -> Resource {
         .default_sort_desc("ordered_at")
         .field(Field::text("code").readonly().searchable().sortable())
         .field(kit::link("customer_id", "customers", "name"))
-        .field(Field::belongs_to("coupon_id", "coupons", "code").optional())
+        .field(
+            Field::belongs_to("coupon_id", "coupons", "code")
+                .optional()
+                .hidden_by_default(),
+        )
         .sidebar([
             kit::status(STATUSES).component("order-steps"),
             Field::datetime("ordered_at")
@@ -254,9 +258,12 @@ pub fn resource() -> Resource {
         .panel(
             "Amounts",
             [
-                kit::vnd("subtotal").readonly(),
-                kit::vnd("discount").optional().default(0),
-                kit::vnd("tax").readonly(),
+                kit::vnd("subtotal").readonly().hidden_by_default(),
+                kit::vnd("discount")
+                    .optional()
+                    .default(0)
+                    .hidden_by_default(),
+                kit::vnd("tax").readonly().hidden_by_default(),
                 kit::vnd("total").readonly().filterable(),
             ],
         )

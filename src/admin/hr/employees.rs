@@ -14,27 +14,33 @@ pub(super) fn employee_resource() -> Resource {
         .field(Field::file("photo").accept(&["image/*"]))
         .field(kit::name("name").required())
         .field(Field::email("email").unique().searchable().required())
-        .field(kit::link("department_id", "departments", "name"))
-        .field(kit::link("position_id", "positions", "title"))
-        .field(Field::belongs_to("schedule_id", "work_schedules", "name"))
-        .field(Field::date("hired_on").sortable())
-        .field(
-            kit::pick(
-                "status",
-                &[
-                    ("active", "Active", Tone::Success),
-                    ("on_leave", "On leave", Tone::Warning),
-                    ("left", "Left", Tone::Neutral),
-                ],
-            )
-            .default("active"),
+        .panel(
+            "Job",
+            [
+                kit::link("department_id", "departments", "name"),
+                kit::link("position_id", "positions", "title"),
+                Field::belongs_to("schedule_id", "work_schedules", "name"),
+                Field::date("hired_on").sortable(),
+                kit::pick(
+                    "status",
+                    &[
+                        ("active", "Active", Tone::Success),
+                        ("on_leave", "On leave", Tone::Warning),
+                        ("left", "Left", Tone::Neutral),
+                    ],
+                )
+                .default("active"),
+            ],
         )
-        .field(kit::vnd("salary").visible_if(is_admin))
-        .field(
-            Field::number("leave_days")
-                .min(0)
-                .default(12)
-                .component("leave-ring"),
+        .panel(
+            "Pay and leave",
+            [
+                kit::vnd("salary").visible_if(is_admin),
+                Field::number("leave_days")
+                    .min(0)
+                    .default(12)
+                    .component("leave-ring"),
+            ],
         )
         .view_type("directory")
         .default_view_type("directory")

@@ -12,7 +12,7 @@
     show(node, value, info) {
       const at = info?.record?.reorder_at ?? 10;
       const tone = value === 0 ? 'bad' : value < at ? 'warn' : 'good';
-      node.append(meter(value / Math.max(1, at * 4), tone, t('{value} / reorder at {at}', { value, at })));
+      node.append(meter(value / Math.max(1, at * 4), tone, String(value)));
     },
   });
 
@@ -37,11 +37,10 @@
 
 // The warehouse floor.
 (() => {
-  const { t, vi, fonts, el, money, short, link, empty, tile, board, words, trend, stat } = window.demo;
-  fonts('family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600');
+  const { t, vi, el, money, short, link, empty, tile, board, words, trend, figures, table } = window.demo;
   vi({
     'Overview': 'Tổng quan', 'Stock value': 'Giá trị tồn kho', 'SKUs': 'Mã hàng', 'vs 30 days ago': 'so với 30 ngày trước', 'in {n} warehouses': 'trong {n} kho', '{n} with none left': '{n} ô đã hết', 'worth {n}': 'trị giá {n}', 'Below reorder point': 'Dưới mức đặt lại',
-    'Orders to approve': 'Đơn mua chờ duyệt', 'Every bin, shelf by shelf': 'Từng ô kệ trong kho', 'Full height is twice the reorder point': 'Ô đầy bằng hai lần mức đặt lại',
+    'Orders to approve': 'Đơn mua chờ duyệt', 'Bins by warehouse': 'Ô kệ theo kho', 'Full height is twice the reorder point': 'Ô đầy bằng hai lần mức đặt lại',
     'In and out, last 30 days': 'Nhập và xuất 30 ngày', 'In': 'Nhập', 'Out': 'Xuất', 'Purchase orders': 'Đơn mua hàng', 'Latest movements': 'Biến động gần nhất',
     '{n} bins to reorder': '{n} ô cần đặt', 'sale': 'bán hàng', 'receipt': 'nhập kho', 'issue': 'xuất kho', 'transfer': 'chuyển kho', 'adjustment': 'điều chỉnh', 'purchase': 'mua hàng', 'return': 'hoàn hàng',
   });
@@ -52,11 +51,19 @@
       const side = (key, sign) => el('div', { class: `erp-side ${key}` }, d.flow.map((f) =>
         el('i', { title: `${f.day}: ${sign}${f[key]}` }, el('b', { style: `--v:${(f[key] / top) * 100}%` }))));
       board(node, 'erp',
-        stat({ span: 3, cls: 'erp-plate', label: 'Stock value', mark: 'banknotes', value: `${short(d.value)} ₫`, change: trend(d.value, d.value_before), note: t('vs 30 days ago') }),
-        stat({ span: 3, cls: 'erp-plate', label: 'SKUs', mark: 'qr-code', value: d.skus, note: t('in {n} warehouses', { n: d.warehouses.length }) }),
-        stat({ span: 3, cls: `erp-plate${d.low > 0 ? ' hot' : ''}`, label: 'Below reorder point', mark: 'exclamation-triangle', value: d.low, note: t('{n} with none left', { n: d.out }) }),
-        stat({ span: 3, cls: `erp-plate${d.waiting > 0 ? ' hot' : ''}`, label: 'Orders to approve', mark: 'clipboard-document-check', value: d.waiting, note: t('worth {n}', { n: `${short(d.waiting_total)} ₫` }) }),
-        tile(12, [t('Every bin, shelf by shelf'), el('small', {}, t('Full height is twice the reorder point'))],
+        el('section', { class: 'tile s12' }, figures('strip', [
+          [t('Stock value'), `${short(d.value)} ₫`, trend(d.value, d.value_before), t('vs 30 days ago')],
+          [t('SKUs'), d.skus, null, t('in {n} warehouses', { n: d.warehouses.length })],
+          [t('Below reorder point'), link('inventory_levels', d.low), null, t('{n} with none left', { n: d.out })],
+          [t('Orders to approve'), link('purchase_orders', d.waiting), null, t('worth {n}', { n: `${short(d.waiting_total)} ₫` })],
+        ])),
+        tile(8, t('Latest movements'), table([t('SKU'), t('Reason'), t('Reference'), t('Change')], d.latest.map((m) =>
+          [link(`inventory_transactions/${m.id}`, m.sku ?? `#${m.id}`), words(m.reason), m.reference,
+            el('span', { class: m.change < 0 ? 'erp-neg' : 'erp-pos' }, m.change > 0 ? `+${m.change}` : m.change)]), [3])),
+        tile(4, t('Purchase orders'), Object.keys(d.purchasing).length === 0 ? empty(t('Nothing here.'))
+          : table([t('Stage'), t('Orders'), t('Value')], Object.entries(d.purchasing).map(([status, [n, total]]) =>
+            [link('purchase_orders', words(status)), n, `${short(total)} ₫`]), [1, 2])),
+        tile(12, [t('Bins by warehouse'), el('small', {}, t('Full height is twice the reorder point'))],
           el('div', { class: 'erp-houses' }, d.warehouses.map((w) => {
             const low = w.bins.filter((b) => b.quantity < b.reorder).length;
             return el('div', { class: 'erp-house' },
@@ -68,13 +75,8 @@
               })),
               el('p', { class: 'd-sub' }, t('{n} bins to reorder', { n: low })));
           }))),
-        tile(8, [t('In and out, last 30 days'), el('small', {}, `${t('In')} ↑  ${t('Out')} ↓`)], side('in', '+'), side('out', '-'),
-          el('div', { class: 'axis' }, el('span', {}, d.flow[0].day), el('span', {}, d.flow.at(-1).day))),
-        tile(4, t('Purchase orders'), Object.keys(d.purchasing).length === 0 ? empty(t('Nothing here.')) : el('ul', { class: 'erp-pipe' }, Object.entries(d.purchasing).map(([status, [n, total]]) =>
-          el('li', { class: status }, el('b', {}, n), el('span', {}, words(status)), el('code', {}, `${short(total)} ₫`))))),
-        tile(12, t('Latest movements'), el('div', { style: 'overflow-x:auto' }, el('table', { class: 'd-grid erp-log' }, el('tbody', {}, d.latest.map((m) =>
-          el('tr', {}, el('td', {}, link(`inventory_transactions/${m.id}`, m.sku ?? `#${m.id}`)), el('td', {}, words(m.reason)), el('td', {}, m.reference),
-            el('td', { class: `n ${m.change < 0 ? 'neg' : 'pos'}` }, m.change > 0 ? `+${m.change}` : m.change))))))));
+        tile(12, [t('In and out, last 30 days'), el('small', {}, `${t('In')} ↑  ${t('Out')} ↓`)], side('in', '+'), side('out', '-'),
+          el('div', { class: 'axis' }, el('span', {}, d.flow[0].day), el('span', {}, d.flow.at(-1).day))));
     },
   });
 })();

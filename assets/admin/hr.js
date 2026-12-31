@@ -14,9 +14,12 @@
       node.append(el('div', { class: 'hr-cards' }, rows.map((row) =>
         el('a', { class: 'hr-person', href: href(row.id) },
           el('span', { class: 'd-avatar' }, initials(row.name)),
-          el('strong', {}, row.name),
-          el('span', { class: 'd-sub' }, row.email),
-          chip(row.status, row.status === 'active' ? 'good' : row.status === 'on_leave' ? 'warn' : 'neutral')))));
+          el('span', { class: 'hr-who' },
+            el('strong', {}, row.name),
+            el('span', {}, row._labels?.position_id),
+            el('span', { class: 'd-sub' }, row._labels?.department_id),
+            el('span', { class: 'd-sub' }, row.email),
+            chip(row.status, row.status === 'active' ? 'good' : row.status === 'on_leave' ? 'warn' : 'neutral'))))));
     },
   });
 
@@ -24,7 +27,7 @@
     render(node, data) {
       const branch = (parent) => el('ul', { class: 'hr-team' },
         data.departments.filter((d) => d.parent === parent).map((d) => el('li', {},
-          el('h2', {}, link(`departments/${d.id}`, el('strong', {}, d.name)), ` · ${d.people.length}`),
+          el('h2', {}, link(`departments/${d.id}`, el('strong', {}, d.name)), ` (${d.people.length})`),
           el('div', { class: 'hr-members' }, d.people.map((p) =>
             el('a', { class: 'hr-member', href: `${window.demo.base()}/employees/${p.id}` },
               el('span', { class: 'd-avatar' }, initials(p.name)),
@@ -52,42 +55,53 @@
 
 // Who is at work today.
 (() => {
-  const { t, vi, fonts, el, money, short, day, link, chip, empty, tile, board, rank, ring, initials, fig, trend, stat } = window.demo;
-  fonts('family=Nunito:wght@400;500;600;700;800;900');
+  const { t, vi, el, money, short, day, link, chip, empty, tile, board, rank, initials, trend, figures } = window.demo;
   vi({
-    'Overview': 'Tổng quan', 'At work today': 'Hôm nay ai có mặt', 'At work on {day}': 'Có mặt ngày {day}', '{n} of {all} checked in': '{n}/{all} người đã chấm công',
-    'At work': 'Có mặt', 'On leave': 'Nghỉ phép', 'Not in yet': 'Chưa đến', 'Employees': 'Nhân viên', 'Active': 'Đang làm việc',
-    'Leave waiting': 'Đơn nghỉ chờ duyệt', 'Contracts ending soon': 'Hợp đồng sắp hết hạn', 'Monthly salaries': 'Quỹ lương tháng',
+    'Overview': 'Tổng quan', 'Who is in today': 'Hôm nay ai có mặt', 'Who was in on {day}': 'Có mặt ngày {day}', '{n} of {all} checked in': '{n}/{all} người đã chấm công',
+    'At work': 'Có mặt', 'On leave': 'Nghỉ phép', 'Not in yet': 'Chưa đến', 'People': 'Nhân sự', 'Employees': 'Nhân viên', 'Active': 'Đang làm việc', 'Attendance': 'Chuyên cần',
+    'Waiting on you': 'Đang chờ bạn', 'Leave waiting': 'Đơn nghỉ chờ duyệt', 'Contracts ending soon': 'Hợp đồng sắp hết hạn', 'Monthly salaries': 'Quỹ lương tháng',
     'Attendance, last eight weeks': 'Chuyên cần 8 tuần qua', 'Teams': 'Phòng ban', 'Away in the next two weeks': 'Nghỉ trong hai tuần tới',
     'Nobody has asked for leave.': 'Chưa ai xin nghỉ.', '{day}: {n}% at work': '{day}: {n}% có mặt', 'Leave approved': 'Đơn đã duyệt', 'vs the workday before': 'so với ngày làm trước', '{n} days asked for': 'xin tổng {n} ngày', 'within 30 days': 'trong 30 ngày', '{n} a person on average': 'trung bình {n} một người', '{n} rejected': '{n} bị từ chối',
     'approved': 'đã duyệt', 'rejected': 'bị từ chối', 'pending': 'chờ duyệt', 'in {n} days': 'sau {n} ngày', 'today': 'hôm nay',
+    'Mon': 'T2', 'Tue': 'T3', 'Wed': 'T4', 'Thu': 'T5', 'Fri': 'T6',
   });
   const STATES = { in: 'At work', leave: 'On leave', out: 'Not in yet' };
 
   activeadmin.card('hr-board', {
     render(node, d) {
       const here = d.wall.filter((p) => p.state === 'in').length;
+      const date = (offset) => { const at = new Date(d.today); at.setDate(at.getDate() + offset); return at.getDate(); };
       board(node, 'hr',
-        el('section', { class: 'tile s8 hr-today' },
-          el('h2', {}, d.shown === d.today ? t('At work today') : t('At work on {day}', { day: day(d.shown) }), el('small', {}, t('{n} of {all} checked in', { n: here, all: d.wall.length }))),
+        tile(8, t('Away in the next two weeks'), d.away.length === 0 ? empty(t('Nobody has asked for leave.'))
+          : el('div', { class: 'hr-gantt' },
+            el('div', { class: 'hr-line hr-days', 'aria-hidden': 'true' }, el('span'), el('span', { class: 'hr-track' }, Array.from({ length: 14 }, (_, i) => el('em', {}, date(i)))), el('span'), el('span')),
+            d.away.map((l) => el('div', { class: 'hr-line' },
+              link(`leave_requests/${l.id}`, l.name),
+              el('span', { class: 'hr-track' }, el('i', { class: l.status, style: `--from:${Math.max(0, l.from)};--span:${Math.min(13, l.to) - Math.max(0, l.from) + 1}` })),
+              el('span', { class: 'd-sub' }, l.from <= 0 ? t('today') : t('in {n} days', { n: l.from })),
+              chip(l.status, l.status === 'approved' ? 'good' : 'warn'))))),
+        tile(4, t('Waiting on you'), figures('ledger', [
+          [t('Leave waiting'), link('leave_requests', d.pending), null, t('{n} days asked for', { n: d.asked_days })],
+          [t('Contracts ending soon'), link('contracts', d.ending), null, t('within 30 days')],
+          [t('Leave approved'), d.approved, null, t('{n} rejected', { n: d.rejected })],
+          d.wages !== null && [t('Monthly salaries'), `${short(d.wages)} ₫`, null, t('{n} a person on average', { n: `${short(d.wages / Math.max(1, d.employees))} ₫` })],
+        ])),
+        tile(12, [d.shown === d.today ? t('Who is in today') : t('Who was in on {day}', { day: day(d.shown) }), el('small', {}, t('{n} of {all} checked in', { n: here, all: d.wall.length }))],
           el('div', { class: 'hr-wall' }, d.wall.map((p) =>
-            el('a', { class: `hr-face ${p.state}`, href: `${window.demo.base()}/employees/${p.id}`, title: `${p.name}: ${t(STATES[p.state])}`, 'aria-label': `${p.name}: ${t(STATES[p.state])}` }, initials(p.name)))),
+            el('a', { class: `hr-face ${p.state}`, href: `${window.demo.base()}/employees/${p.id}`, title: `${p.name}: ${t(STATES[p.state])}` },
+              el('span', { class: 'd-avatar', 'aria-hidden': 'true' }, initials(p.name)), el('span', {}, p.name)))),
           el('div', { class: 'legend' }, Object.entries(STATES).map(([state, label]) => el('span', { class: `hr-key ${state}` }, t(label))))),
-        el('section', { class: 'tile s4 hr-share' }, ring(d.attendance), el('div', { class: 'hr-change' }, trend(d.attendance, d.attendance_before, { points: true }), el('span', {}, t('vs the workday before'))), el('div', { class: 'figs' }, fig('Employees', d.employees), fig('Active', d.active))),
-        stat({ span: d.wages === null ? 4 : 3, cls: 'hr-coral', label: 'Leave waiting', mark: 'clock', value: d.pending, note: t('{n} days asked for', { n: d.asked_days }) }),
-        stat({ span: d.wages === null ? 4 : 3, cls: 'hr-sun', label: 'Contracts ending soon', mark: 'document-text', value: d.ending, note: t('within 30 days') }),
-        d.wages !== null && stat({ span: 3, cls: 'hr-mint', label: 'Monthly salaries', mark: 'banknotes', value: `${short(d.wages)} ₫`, note: t('{n} a person on average', { n: `${short(d.wages / Math.max(1, d.employees))} ₫` }) }),
-        stat({ span: d.wages === null ? 4 : 3, cls: 'hr-sky', label: 'Leave approved', mark: 'check-circle', value: d.approved, note: t('{n} rejected', { n: d.rejected }) }),
-        tile(5, t('Attendance, last eight weeks'),
-          el('div', { class: 'hr-heat' }, d.weeks.map((week) => el('div', {}, week.map((c) =>
-            el('i', { class: c.share === null ? 'later' : '', style: `--v:${Math.max(8, ((c.share ?? 0) - 80) * 5)}%`, title: c.share === null ? day(c.day) : t('{day}: {n}% at work', { day: day(c.day), n: c.share }) })))))),
-        tile(7, t('Teams'), rank(d.teams.map(([name, n]) => [name, n, n]))),
-        tile(12, t('Away in the next two weeks'), d.away.length === 0 ? empty(t('Nobody has asked for leave.'))
-          : el('ul', { class: 'hr-gantt' }, d.away.map((l) => el('li', {},
-            link(`leave_requests/${l.id}`, l.name),
-            el('span', { class: 'hr-track' }, el('i', { class: l.status, style: `--from:${Math.max(0, l.from)};--span:${Math.min(13, l.to) - Math.max(0, l.from) + 1}` })),
-            el('span', { class: 'd-sub' }, l.from <= 0 ? t('today') : t('in {n} days', { n: l.from })),
-            chip(l.status, l.status === 'approved' ? 'good' : 'warn'))))));
+        tile(4, t('People'), figures('ledger', [
+          [t('Employees'), d.employees],
+          [t('Active'), d.active],
+          [t('Attendance'), `${d.attendance}%`, trend(d.attendance, d.attendance_before, { points: true }), t('vs the workday before')],
+        ])),
+        tile(6, t('Attendance, last eight weeks'),
+          el('div', { class: 'hr-heat' },
+            el('div', {}, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((name) => el('span', {}, t(name)))),
+            d.weeks.map((week) => el('div', {}, week.map((c) =>
+              el('i', { class: c.share === null ? 'later' : '', style: `--v:${Math.max(8, ((c.share ?? 0) - 80) * 5)}%`, title: c.share === null ? day(c.day) : t('{day}: {n}% at work', { day: day(c.day), n: c.share }) })))))),
+        tile(6, t('Teams'), rank(d.teams.map(([name, n]) => [name, n, n]))));
     },
   });
 })();

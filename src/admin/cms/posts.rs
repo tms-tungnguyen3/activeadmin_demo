@@ -80,7 +80,8 @@ pub(super) fn post_resource() -> Resource {
             Field::text("slug")
                 .optional()
                 .unique()
-                .help("Filled from the title when left empty"),
+                .help("Filled from the title when left empty")
+                .hidden_by_default(),
         )
         .field(kit::link("author_id", "authors", "name"))
         .field(kit::link("category_id", "post_categories", "name"))
