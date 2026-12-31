@@ -17,6 +17,7 @@ pub(super) const PATH: &str = "/admin-saas";
 
 pub fn panel() -> ActiveAdmin {
     let panel = kit::panel("SaaS Admin", PATH, "#7c3aed")
+        .appearance(activeadmin::Appearance::dark().accent("#7c3aed"))
         .resource(accounts::accounts())
         .resource(accounts::methods())
         .resource(accounts::usage())

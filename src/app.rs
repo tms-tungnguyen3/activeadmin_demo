@@ -101,6 +101,7 @@ impl Hooks for App {
         tasks.register(tasks::user_create::UserCreate);
         tasks.register(tasks::user_delete::UserDelete);
         tasks.register(tasks::seed_demo::SeedDemo);
+        tasks.register(tasks::seed_history::SeedHistory);
         tasks.register(tasks::daily::Daily);
     }
     async fn truncate(ctx: &AppContext) -> Result<()> {

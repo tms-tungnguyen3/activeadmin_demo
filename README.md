@@ -70,6 +70,20 @@ cargo loco task daily
 It publishes scheduled posts, ends trials, bills renewals, marks late invoices
 and tuition, and expires contracts.
 
+## Look
+
+Each panel has its own colours, type and dashboard: the tokens are at the top of
+`assets/admin/<panel>.css`, the dashboard is drawn by `<panel>.js` from the data
+in `src/admin/<panel>/dashboard.rs`. Type comes from Google Fonts, with system
+faces as the fallback.
+
+The charts want older data than the demo records start with. A public demo adds
+it itself; elsewhere, once (it only adds):
+
+```sh
+cargo run -- task seed_history
+```
+
 ## Rules that cross screens
 
 - The shop and the ERP warehouses share one stock ledger (`src/admin/stock.rs`).

@@ -240,6 +240,7 @@ fn size(value: &str) -> Condition {
 pub fn resource() -> Resource {
     let resource = Resource::new::<Entity, ActiveModel>("orders", "Orders")
         .title("code")
+        .default_sort_desc("ordered_at")
         .field(Field::text("code").readonly().searchable().sortable())
         .field(kit::link("customer_id", "customers", "name"))
         .field(Field::belongs_to("coupon_id", "coupons", "code").optional())

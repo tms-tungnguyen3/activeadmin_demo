@@ -17,6 +17,8 @@
   // The panel sets the page's language; text from records is never looked up.
   const VI = {
    "Request failed ({n})": "Yêu cầu thất bại ({n})",
+   "pts": "điểm",
+   "vs the {n} days before": "so với {n} ngày trước đó",
    "pending": "chờ xác nhận",
    "confirmed": "đã xác nhận",
    "processing": "đang đóng gói",
@@ -137,7 +139,7 @@
   const short = (n) =>
     new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
   const day = (value) =>
-    value ? new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '—';
+    value ? new Date(value).toLocaleDateString(vietnamese() ? 'vi-VN' : 'en-GB', { day: '2-digit', month: vietnamese() ? '2-digit' : 'short' }) : '—';
   const initials = (name) =>
     String(name || '?').trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
   const words = (value) => {
@@ -234,5 +236,87 @@
 
   const empty = (text) => el('p', { class: 'd-empty' }, text);
 
-  window.demo = { t, el, money, short, day, initials, words, base, link, picture, act, button, chip, meter, steps, workflow, empty };
+  // A panel's own words and faces.
+  const vi = (words) => Object.assign(VI, words);
+  const fonts = (families) => document.head.append(el('link', {
+    rel: 'stylesheet',
+    href: `https://fonts.googleapis.com/css2?${families}&display=swap&subset=vietnamese`,
+  }));
+
+  // Dashboard pieces.
+  const tile = (span, title, ...body) =>
+    el('section', { class: `tile s${span}` }, title && el('h2', {}, ...[].concat(title)), body);
+  const board = (node, name, ...tiles) => {
+    node.replaceChildren(el('div', { class: `board ${name}` }, el('div', { class: 'board-grid' }, tiles)));
+  };
+  const fig = (label, value) => el('div', { class: 'fig' }, el('b', {}, value), el('span', {}, t(label)));
+  // An outline icon from the panel's own sprite.
+  const icon = (name) => {
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    mark.setAttribute('class', 'icon');
+    mark.setAttribute('viewBox', '0 0 24 24');
+    mark.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', `${base()}/static/icons/heroicons.svg#${name}`);
+    mark.append(use);
+    return mark;
+  };
+  // Up or down against an earlier figure; nothing when there is none to compare.
+  // `points` compares two percentages, `inverse` is for figures better when low.
+  const trend = (now, before, { points = false, inverse = false } = {}) => {
+    if (before === null || before === undefined || (!points && !before)) return null;
+    const change = Math.round((points ? now - before : ((now - before) / before) * 100) * 10) / 10;
+    const way = change === 0 ? 'flat' : change > 0 ? 'up' : 'down';
+    const tone = way === 'flat' ? 'flat' : (change > 0) !== inverse ? 'good' : 'bad';
+    const text = `${change > 0 ? '+' : ''}${change}${points ? ` ${t('pts')}` : '%'}`;
+    return el('span', { class: `trend ${tone}` }, icon(way === 'flat' ? 'minus' : `arrow-trending-${way}`), text);
+  };
+  // A figure with its icon, and under it the trend or a line of context.
+  const stat = ({ label, value, mark, change, note, span, cls = '' }) =>
+    el('section', { class: `tile stat s${span} ${cls}` },
+      el('header', {}, el('span', {}, t(label)), el('i', { class: 'stat-icon' }, icon(mark))),
+      el('b', {}, value),
+      el('footer', {}, change, note && el('span', {}, note)));
+  // `points` are [label, value] pairs; every mark says its own figure on hover.
+  const bars = (points, format = short, colour) => {
+    const top = Math.max(1, ...points.map((p) => p[1]));
+    return el('div', {},
+      el('div', { class: 'bars', role: 'img', 'aria-label': points.map((p) => `${p[0]}: ${format(p[1])}`).join(', ') },
+        points.map(([name, value], i) => el('i', { title: `${name}: ${format(value)}` },
+          el('b', { style: `--v:${(value / top) * 100}%;--i:${i}${colour ? `;--c:${colour}` : ''}` })))),
+      el('div', { class: 'axis' }, el('span', {}, points[0]?.[0] ?? ''), el('span', {}, points.at(-1)?.[0] ?? '')));
+  };
+  const svg = (tag, attrs = {}, ...children) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    node.append(...children);
+    return node;
+  };
+  const area = (points, format = short) => {
+    const top = Math.max(1, ...points.map((p) => p[1])) * 1.08;
+    const step = 1000 / Math.max(1, points.length - 1);
+    const line = points.map((p, i) => `${i ? 'L' : 'M'}${i * step},${200 - (p[1] / top) * 200}`).join('');
+    const plot = svg('svg', { class: 'plot', viewBox: '0 0 1000 200', preserveAspectRatio: 'none', role: 'img', 'aria-label': points.map((p) => `${p[0]}: ${format(p[1])}`).join(', ') },
+      svg('path', { class: 'fill', d: `${line}L1000,200L0,200Z` }),
+      svg('path', { class: 'line', d: line }),
+      ...points.map(([name, value], i) => svg('rect', { x: i * step - step / 2, y: 0, width: step, height: 200 },
+        svg('title', {}, `${name}: ${format(value)}`))));
+    return el('div', {}, plot, el('div', { class: 'axis' }, el('span', {}, points[0]?.[0] ?? ''), el('span', {}, points.at(-1)?.[0] ?? '')));
+  };
+  // `rows` are [name (text or node), value, shown].
+  const rank = (rows) => {
+    const top = Math.max(1, ...rows.map((r) => r[1]));
+    return el('ol', { class: 'rank' }, rows.map(([name, value, shown]) =>
+      el('li', {}, el('span', {}, name), el('strong', {}, shown ?? short(value)),
+        el('i', {}, el('b', { style: `--v:${(value / top) * 100}%` })))));
+  };
+  const ring = (share, label) =>
+    el('div', { class: 'ring', style: `--v:${share}`, role: 'img', 'aria-label': label ?? `${share}%` }, el('b', {}, `${share}%`));
+  // `parts` are [name, value, colour].
+  const split = (parts) => el('div', {},
+    el('div', { class: 'split' }, parts.filter((p) => p[1]).map(([name, value, colour]) =>
+      el('i', { style: `--v:${value};--c:${colour}`, title: `${name}: ${value}` }))),
+    el('div', { class: 'legend' }, parts.map(([name, value, colour]) => el('span', { style: `--c:${colour}` }, `${name} ${value}`))));
+
+  window.demo = { t, vi, fonts, el, money, short, day, initials, words, base, link, picture, act, button, chip, meter, steps, workflow, empty, tile, board, fig, bars, area, rank, ring, split, icon, trend, stat };
 })();

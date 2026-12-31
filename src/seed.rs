@@ -12,7 +12,7 @@ use sea_orm::{
 use crate::admin::kit;
 use crate::models::_entities::{admin_comments, orders, users as accounts};
 use crate::models::users;
-use crate::tasks::{daily::Daily, seed_demo::SeedDemo};
+use crate::tasks::{daily::Daily, seed_demo::SeedDemo, seed_history::SeedHistory};
 
 /// The demo's accounts: the admin, staff and a viewer.
 pub const ACCOUNTS: [&str; 3] = [
@@ -83,6 +83,7 @@ async fn fill(ctx: &AppContext) -> Result<()> {
     let vars = task::Vars::from_cli_args(vec![("password".into(), password())]);
     SeedDemo.run(ctx, &vars).await?;
     Daily.run(ctx, &task::Vars::default()).await?;
+    SeedHistory.run(ctx, &task::Vars::default()).await?;
     conversation(ctx).await
 }
 

@@ -55,3 +55,42 @@
     },
   });
 })();
+
+// The newsroom's front page.
+(() => {
+  const { t, vi, fonts, el, short, day, link, empty, tile, board, bars, rank, split, words, trend, stat } = window.demo;
+  fonts('family=Playfair+Display:wght@600;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700');
+  vi({
+    'Overview': 'Tổng quan', 'Most read': 'Đọc nhiều nhất', '{n} views': '{n} lượt xem', 'by {name}': '{name} viết', 'Also widely read': 'Cũng được đọc nhiều',
+    'Published in 30 days': 'Đăng trong 30 ngày', '{n} a post on average': 'trung bình {n} mỗi bài', '{n} drafts behind them': 'còn {n} bản nháp', 'Views': 'Lượt xem', 'Waiting for review': 'Chờ duyệt', 'Where every story stands': 'Bài viết đang ở đâu',
+    'Published each month': 'Số bài đăng mỗi tháng', 'Readers by section': 'Độc giả theo chuyên mục', 'Publishing calendar': 'Lịch xuất bản',
+    'Published': 'Đã đăng', 'draft': 'nháp', 'archived': 'lưu trữ', 'No posts yet.': 'Chưa có bài viết.',
+  });
+
+  activeadmin.card('cms-board', {
+    render(node, d) {
+      const [lead, ...rest] = d.top;
+      const date = new Date(d.today).toLocaleDateString(document.documentElement.lang.startsWith('vi') ? 'vi-VN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      board(node, 'cms',
+        el('div', { class: 's12 cms-mast' }, el('span', {}, date)),
+        stat({ span: 4, label: 'Published in 30 days', mark: 'newspaper', value: d.recent, change: trend(d.recent, d.recent_before), note: t('vs the {n} days before', { n: 30 }) }),
+        stat({ span: 4, label: 'Views', mark: 'eye', value: d.views.toLocaleString('en-US'), note: t('{n} a post on average', { n: short(d.views / Math.max(1, d.posts)) }) }),
+        stat({ span: 4, label: 'Waiting for review', mark: 'clock', value: d.review, note: t('{n} drafts behind them', { n: d.drafts }) }),
+        el('section', { class: 'tile s7 cms-lead' },
+          el('h2', {}, t('Most read')),
+          lead ? [link(`posts/${lead.id}`, el('h3', {}, lead.title)), el('p', {}, lead.teaser),
+            el('footer', {}, el('b', {}, t('{n} views', { n: lead.views.toLocaleString('en-US') })), el('span', {}, t('by {name}', { name: lead.author ?? '?' })), el('span', {}, lead.category))]
+            : empty(t('No posts yet.'))),
+        el('section', { class: 'tile s5 cms-also' }, el('h2', {}, t('Also widely read')),
+          el('ol', {}, rest.map((p) => el('li', {}, link(`posts/${p.id}`, p.title), el('span', { class: 'd-sub' }, t('{n} views', { n: short(p.views) })))))),
+        tile(12, t('Where every story stands'), split([
+          [t('Published'), d.published, 'var(--d-ink)'], [words('scheduled'), d.scheduled, 'var(--cms-blue)'], [words('pending_review'), d.review, 'var(--cms-red)'],
+          [words('draft'), d.drafts, 'var(--cms-ochre)'], [words('archived'), d.archived, 'var(--d-line)']])),
+        tile(6, t('Published each month'), el('div', { style: '--h:10rem' }, bars(d.months, (n) => n, 'var(--d-ink)'))),
+        tile(6, t('Readers by section'), rank(d.categories.map(([name, views]) => [name, views, short(views)]))),
+        tile(12, t('Publishing calendar'), el('div', { class: 'cms-fortnight' }, d.calendar.map((c) =>
+          el('div', { class: c.today ? 'today' : '' }, el('span', {}, day(c.date)),
+            c.posts.map((p) => el('a', { class: p.status, href: `${window.demo.base()}/posts/${p.id}`, title: p.title }, p.title)))))));
+    },
+  });
+})();
