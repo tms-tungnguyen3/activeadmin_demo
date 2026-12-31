@@ -26,6 +26,19 @@ pub fn password() -> String {
     std::env::var("DEMO_PASSWORD").unwrap_or_else(|_| "demo1234".into())
 }
 
+/// The script that fills in the admin's sign-in, for a public demo only.
+pub fn prefill() -> Option<String> {
+    reset_hours()?;
+    let login = serde_json::json!({ "email": ACCOUNTS[0], "password": password() });
+    Some(format!(
+        "window.demoLogin = {login};\n{}",
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/assets/admin/prefill.js"
+        ))
+    ))
+}
+
 /// How often to put the data back, from `DEMO_RESET_HOURS`. Unset or 0: never,
 /// and then this is not a public demo.
 pub fn reset_hours() -> Option<u64> {

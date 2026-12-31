@@ -470,7 +470,7 @@ impl Plugin for StockLevel {
 
 /// What every panel shares.
 pub fn panel(title: &str, path: &str, accent: &str) -> ActiveAdmin {
-    ActiveAdmin::new(title)
+    let panel = ActiveAdmin::new(title)
         .path(path)
         .locales(&["en", "vi"])
         .appearance(Appearance::auto().accent(accent))
@@ -484,5 +484,9 @@ pub fn panel(title: &str, path: &str, accent: &str) -> ActiveAdmin {
         .user_name(super::user_name)
         .authorize(|ctx, pid| async move { role(&ctx, &pid).await.is_some() })
         .plugin(StockLevel)
-        .resource(staff())
+        .resource(staff());
+    match crate::seed::prefill() {
+        Some(script) => panel.script(&script),
+        None => panel,
+    }
 }
