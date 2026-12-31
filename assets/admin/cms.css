@@ -1,57 +1,31 @@
-/* Front page: newsprint, black ink, one vermilion, serif headlines between rules. */
+/* Editorial: ink for buttons,a red pencil for links. The calendar first, then the desk. */
 :root {
-  --d-paper: light-dark(#f7f4ee, #121110);
-  --d-surface: light-dark(#fffdf9, #1a1917);
-  --d-ink: light-dark(#141211, #f2ede4);
-  --d-accent: light-dark(#b4230f, #ff7a62);
-  --d-solid: light-dark(#141211, #b4230f);
-  --cms-red: light-dark(#c9341d, #ff7a62);
+  --d-accent: light-dark(#d92d20, #f97066);
+  --d-solid: #d92d20;
   --cms-serp: light-dark(#1a0dab, #8ab4f8);
-  --cms-blue: light-dark(#1f4e79, #7ab4e8);
-  --cms-ochre: light-dark(#b7791f, #e9b451);
-  --d-on-solid: #fffdf9;
-  --d-rail-on: var(--d-ink);
-  --d-rail-on-ink: var(--d-surface);
-  --d-radius: 2px;
-  --d-font: 'Source Serif 4', Charter, Georgia, serif;
-  --d-head: 'Playfair Display', 'Iowan Old Style', Georgia, serif;
 }
-body { font-size: 1.02rem; }
-main h1 { font-size: 2.4rem; font-weight: 900; }
-.min-h-screen > aside { border-right: 3px double var(--d-ink); }
-.min-h-screen > aside a { border-radius: 0; }
-main:has(> form.card) form.card { border: 0; border-top: 6px solid var(--d-ink); border-bottom: 1px solid var(--d-ink); }
-.cms .board-grid { gap: 1.4rem 1.6rem; }
-.cms .tile { background: transparent; border: 0; border-top: 1px solid var(--d-ink); border-radius: 0; box-shadow: none; padding: 0.8rem 0 0; }
-.cms-mast { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; border-top: 4px solid var(--d-ink); border-bottom: 1px solid var(--d-ink); padding: 0.7rem 0; }
-.cms-mast > span { font-family: var(--d-head); font-size: 1.15rem; }
-.cms .stat-icon { background: transparent; border: 1px solid var(--d-ink); border-radius: 999px; color: var(--d-accent); }
-.cms .stat > b { font-weight: 900; font-size: 2.8rem; }
-.cms-lead h3 { font-family: var(--d-head); font-weight: 900; font-size: clamp(2rem, 5.5cqi, 3.8rem); line-height: 1.05; overflow-wrap: break-word; margin-bottom: 0.8rem; }
-.cms-lead p { font-size: 1.1rem; line-height: 1.6; max-width: 56ch; }
-.cms-lead footer { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin-top: 1rem; }
-.cms-lead footer b { color: var(--d-accent); }
-.cms-also ol { list-style: none; margin: 0; padding: 0; counter-reset: read 1; }
-.cms-also li { counter-increment: read; display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding: 0.55rem 0; border-bottom: 1px solid var(--d-line); }
-.cms-also li::before { content: counter(read); grid-row: span 2; font-family: var(--d-head); font-size: 2.4rem; line-height: 1; color: var(--d-accent); }
-.cms-also li a { font-family: var(--d-head); font-weight: 600; }
-.cms .split, .cms .rank li > i { border-radius: 0; }
-.cms .rank li > i > b { --c: var(--d-accent); }
-.cms-fortnight { display: grid; grid-template-columns: repeat(7, minmax(6.5rem, 1fr)); overflow-x: auto; border-left: 1px solid var(--d-line); }
-.cms-fortnight > div { min-height: 6.5rem; padding: 0.4rem; border-right: 1px solid var(--d-line); border-bottom: 1px solid var(--d-line); font-size: 0.78rem; min-width: 0; }
-.cms-fortnight > div.today { background: color-mix(in srgb, var(--cms-ochre) 18%, var(--d-surface)); }
-.cms-fortnight span { color: var(--d-muted); display: block; margin-bottom: 0.3rem; }
-.cms-fortnight a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0.3rem; line-height: 1.25; border-left: 3px solid var(--d-ink); padding-left: 0.3rem; }
-.cms-fortnight a.scheduled { border-color: var(--cms-blue); color: var(--cms-blue); }
+
+.cms-fortnight { display: grid; grid-template-columns: repeat(7, minmax(6.5rem, 1fr)); overflow-x: auto; border-left: 1px solid var(--d-line); border-top: 1px solid var(--d-line); }
+.cms-fortnight > div { min-height: 7rem; padding: var(--d-2); border-right: 1px solid var(--d-line); border-bottom: 1px solid var(--d-line); font-size: 0.75rem; min-width: 0; }
+.cms-fortnight > div.today { background: color-mix(in srgb, var(--d-accent) 7%, var(--d-surface)); }
+.cms-fortnight span { color: var(--d-muted); display: block; margin-bottom: var(--d-1); }
+.cms-fortnight a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: var(--d-1); padding: var(--d-1); line-height: 1.3; border-radius: 4px; background: color-mix(in srgb, var(--d-good) 12%, var(--d-surface)); }
+.cms-fortnight a.scheduled { background: color-mix(in srgb, var(--d-info) 14%, var(--d-surface)); }
+.cms-read { list-style: none; margin: 0; padding: 0; }
+.cms-read li { display: grid; grid-template-columns: minmax(0, 1fr) 7rem 6rem 4rem; gap: var(--d-3); align-items: baseline; padding: var(--d-3) 0; border-bottom: 1px solid var(--d-line); font-size: var(--d-text-s); }
+.cms-read li a { font-size: var(--d-text-l); font-weight: 600; line-height: 1.35; }
+.cms-read .d-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cms-read b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+@container (max-width: 40rem) { .cms-read li { grid-template-columns: minmax(0, 1fr) auto; } .cms-read li > span { display: none; } }
 
 .cms-google { max-width: 38rem; font-family: var(--d-font); }
 .cms-google cite { font-style: normal; font-size: 0.8rem; color: var(--d-muted); display: block; }
 .cms-google b { display: block; font-size: 1.2rem; font-weight: 400; color: var(--cms-serp); }
 .cms-checks { list-style: none; padding: 0; margin: 0.75rem 0 0; font-size: 0.85rem; }
 .cms-checks li { display: flex; gap: 0.5rem; align-items: center; padding: 0.15rem 0; }
-.cms-article { max-width: 68ch; font-family: var(--d-head); font-size: 1.05rem; line-height: 1.7; }
+.cms-article { max-width: 68ch; font-size: 1.05rem; line-height: 1.7; }
 .cms-article h3 { font-size: 1.8rem; line-height: 1.2; margin-bottom: 0.6rem; }
 .cms-week { display: grid; grid-template-columns: repeat(7, minmax(7rem, 1fr)); gap: 0.4rem; }
 .cms-day { border: 1px solid var(--d-line); min-height: 6rem; padding: 0.4rem; font-size: 0.78rem; }
 .cms-day > span { color: var(--d-muted); display: block; margin-bottom: 0.3rem; }
-.cms-day a { display: block; font-family: var(--d-head); color: var(--d-accent); margin-bottom: 0.3rem; }
+.cms-day a { display: block; color: var(--d-accent); margin-bottom: 0.3rem; }

@@ -1,48 +1,17 @@
-/* Campus: ivory paper, a green chalkboard, yellow chalk, book type for headings. */
+/* Academic: a blue accent. The timetable first, then each class. */
 :root {
-  --d-paper: light-dark(#f7f3e8, #0f1714);
-  --d-surface: light-dark(#fffdf6, #18221e);
-  --d-ink: light-dark(#1d2b4a, #eef0e4);
-  --d-accent: light-dark(#1d4fbf, #9dbcff);
-  --d-solid: #1d4fbf;
-  --edu-board: #1f4a3a;
-  --edu-wood: #b98a54;
-  --edu-chalk: #f2c94c;
-  --edu-white: #f4f6ee;
-  --d-rail: #1f4a3a;
-  --d-rail-ink: #e4eee6;
-  --d-rail-on: #f2c94c;
-  --d-rail-on-ink: #1d2b1f;
-  --d-radius: 8px;
-  --d-font: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
-  --d-head: 'Lora', Palatino, Georgia, serif;
+  --d-accent: light-dark(#1570ef, #84caff);
+  --d-solid: #1570ef;
 }
-main:has(> form.card) { background: var(--edu-board); }
-main:has(> form.card) form.card { border: 10px solid var(--edu-wood); }
-.edu .edu-slate { background: var(--edu-board); border: 10px solid var(--edu-wood); color: var(--edu-white); }
-.edu-slate > h2 { font-size: 1.6rem; color: var(--edu-chalk); }
-.edu-slate .d-empty { color: var(--edu-white); }
-.edu-lessons { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.9rem; }
-.edu .edu-lessons a { display: grid; gap: 0.15rem; border: 1px dashed color-mix(in srgb, var(--edu-white) 55%, transparent); border-radius: 8px; padding: 0.7rem 0.8rem; font-size: 0.85rem; }
-.edu .edu-lessons a:hover { color: var(--edu-chalk); border-style: solid; }
-.edu-lessons time { color: var(--edu-chalk); font-weight: 700; }
-.edu-lessons strong { font-family: var(--d-head); font-size: 1.1rem; }
-.edu .stat-icon { background: var(--edu-board); color: var(--edu-chalk); }
-.edu .stat { border-bottom: 4px solid var(--edu-wood); }
-.edu-halls { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 1.1rem; text-align: center; }
-.edu-halls a { display: grid; justify-items: center; gap: 0.3rem; font-size: 0.82rem; }
-.edu-halls .ring { --size: 5rem; }
-.edu-halls .ring b { font-size: 1.05rem; }
-.edu-halls a.full .ring { --c: var(--d-bad); }
-.edu-fees .big { font-size: 2.8rem; }
-.edu-attend { display: flex; align-items: center; gap: 0.9rem; margin-top: 1.4rem; }
-.edu-attend .ring { --size: 5.5rem; --c: var(--d-good); }
-.edu-attend .ring b { font-size: 1.1rem; }
-.edu-enrol { list-style: none; margin: 0; padding: 0; }
-.edu-enrol li { display: flex; justify-content: space-between; align-items: baseline; padding: 0.4rem 0; border-bottom: 1px solid var(--d-line); font-size: 0.85rem; }
-.edu-enrol b { font-family: var(--d-head); font-size: 1.4rem; }
+
+.edu-date + .edu-date { margin-top: var(--d-4); }
+.edu-date h3 { font-size: var(--d-text); font-weight: 600; padding-bottom: var(--d-1); border-bottom: 2px solid var(--d-line-strong); }
+.edu-date td:first-child { width: 8rem; font-weight: 600; }
+.edu-date td:nth-child(2) { width: 8rem; }
+.edu-sub { margin: var(--d-5) 0 var(--d-3); }
 
 .edu-week { display: grid; grid-template-columns: repeat(7, minmax(8.5rem, 1fr)); gap: 0.5rem; overflow-x: auto; }
-.edu-day > h2 { font-family: var(--d-head); font-weight: 700; border-bottom: 2px solid var(--d-line); padding-bottom: 0.3rem; margin-bottom: 0.5rem; }
-.edu-lesson { display: block; border-left: 4px solid var(--hue); background: color-mix(in srgb, var(--hue) 12%, var(--d-surface)); padding: 0.45rem 0.55rem; margin-bottom: 0.45rem; border-radius: 0 6px 6px 0; font-size: 0.78rem; }
+.edu-day > h2 { font-weight: 700; border-bottom: 2px solid var(--d-line); padding-bottom: 0.3rem; margin-bottom: 0.5rem; }
+.edu-lesson { display: block; border: 1px solid color-mix(in srgb, var(--hue) 40%, var(--d-surface)); background: color-mix(in srgb, var(--hue) 12%, var(--d-surface)); padding: 0.45rem 0.55rem; margin-bottom: 0.45rem; border-radius: var(--d-radius); font-size: 0.78rem; }
+.edu-when { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--d-2); }
 .edu-lesson strong { display: block; font-size: 0.85rem; }

@@ -1,62 +1,29 @@
-/* Warehouse floor: concrete, graphite, safety yellow, square steel, codes in mono. */
+/* Operations: an amber accent. Dense tables, monospace codes. */
 :root {
-  --d-paper: light-dark(#e8e9e4, #14171a);
-  --d-surface: light-dark(#fbfbf8, #1e2328);
-  --d-ink: light-dark(#1a1f24, #e8ebe4);
-  --d-accent: light-dark(#7a5200, #ffc814);
-  --d-solid: #ffc814;
-  --d-on-solid: #1a1f24;
-  --erp-yellow: #ffc814;
-  --erp-steel: #232a31;
-  --erp-mist: #dfe4e8;
-  --erp-bin: light-dark(#4b5a68, #8fa3b5);
-  --erp-in: light-dark(#2f7d4f, #5ee08f);
-  --d-rail: #232a31;
-  --d-rail-ink: #dfe4e8;
-  --d-radius: 2px;
-  --d-font: 'Barlow', 'Segoe UI', sans-serif;
-  --d-head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --d-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --d-accent: light-dark(#b54708, #fdb022);
+  --d-solid: #b54708;
 }
-main h1 { font-size: 2.3rem; font-weight: 800; }
-.min-h-screen > aside a { border-radius: 0; }
-main header { border-bottom: 2px solid var(--d-ink); }
-main table td, main table th { padding-top: 0.3rem; padding-bottom: 0.3rem; font-size: 0.82rem; }
-main a[href*='/skus/'], .erp-code, .erp code, .erp-log td:first-child { font-family: var(--d-mono); }
-main:has(> form.card) { background: repeating-linear-gradient(135deg, var(--erp-yellow) 0 22px, var(--erp-steel) 22px 44px) top / 100% 14px no-repeat, var(--d-paper); }
-.erp .tile { border: 1px solid var(--d-ink); box-shadow: none; }
-.erp .tile > h2 { font-size: 1.35rem; }
-.erp .erp-plate { background: var(--erp-steel); border-color: var(--erp-steel); border-bottom: 6px solid var(--erp-yellow); }
-.erp .erp-plate, .erp .erp-plate footer { color: var(--erp-mist); }
-.erp .erp-plate > b { font-size: 3.4rem; }
-.erp .stat-icon { border-radius: 2px; background: var(--erp-yellow); color: var(--erp-steel); }
-.erp .erp-plate.hot { background: var(--erp-yellow); border-color: var(--erp-yellow); border-bottom-color: var(--erp-steel); }
-.erp .erp-plate.hot, .erp .erp-plate.hot footer { color: var(--erp-steel); }
-.erp .erp-plate.hot .stat-icon { background: var(--erp-steel); color: var(--erp-yellow); }
-.erp-houses { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.4rem; }
+main table tbody td, main table th { padding-top: 0.25rem; padding-bottom: 0.25rem; font-size: var(--d-text-s); }
+main a[href*='/skus/'], main a[href*='/inventory_transactions/'], .erp-code { font-family: var(--d-mono); }
+.erp .board-grid { gap: var(--d-2); }
+.erp .tile { padding: var(--d-3); }
+.erp-houses { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--d-4); }
 .erp-house { min-width: 0; }
-.erp-house h3 { display: flex; justify-content: space-between; gap: 0.5rem; font-family: var(--d-head); font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem; }
-.erp-house h3 small { font-family: var(--d-mono); font-size: 0.8rem; font-weight: 400; }
-.erp-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.15rem, 1fr)); gap: 3px; align-content: start; padding: 5px; border: 3px solid var(--d-ink); border-top-width: 8px; background: var(--d-paper); }
+.erp-house h3 { display: flex; justify-content: space-between; gap: var(--d-2); font-size: var(--d-text); font-weight: 600; margin-bottom: var(--d-1); }
+.erp-house h3 small { font-weight: 400; color: var(--d-muted); font-variant-numeric: tabular-nums; }
+.erp-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(0.875rem, 1fr)); gap: 2px; align-content: start; padding: var(--d-1); border: 1px solid var(--d-line-strong); }
 .erp-bin { aspect-ratio: 3 / 4; background: linear-gradient(to top, var(--c) var(--v), var(--d-line) 0); }
-.erp-bin.ok { --c: var(--erp-bin); }
-.erp-bin.low { --c: var(--erp-yellow); outline: 2px solid var(--erp-yellow); outline-offset: -2px; }
+.erp-bin.ok { --c: var(--d-muted); }
+.erp-bin.low { --c: var(--d-warn); outline: 1px solid var(--d-warn); outline-offset: -1px; }
 .erp-bin.out { --c: var(--d-bad); outline: 2px solid var(--d-bad); outline-offset: -2px; }
-.erp-bin:hover { transform: scale(1.3); }
-.erp-side { display: flex; gap: 3px; height: 6rem; }
-.erp-side.in { border-bottom: 2px solid var(--d-ink); }
+.erp-side { display: flex; gap: 2px; height: 4.5rem; }
+.erp-side.in { border-bottom: 1px solid var(--d-ink); }
 .erp-side i { flex: 1; display: flex; flex-direction: column; justify-content: end; }
 .erp-side.out i { justify-content: start; }
-.erp-side b { display: block; height: var(--v); background: var(--erp-in); transform-origin: bottom; animation: grow 600ms backwards; }
-.erp-side.out b { background: var(--erp-yellow); transform-origin: top; }
-.erp-pipe { list-style: none; margin: 0; padding: 0; }
-.erp-pipe li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.35rem 0; border-bottom: 1px solid var(--d-line); }
-.erp-pipe b { font-family: var(--d-head); font-size: 2rem; line-height: 1; }
-.erp-pipe li.submitted b { background: var(--erp-yellow); color: var(--erp-steel); text-align: center; }
-.erp-pipe code { font-size: 0.8rem; }
-.erp-log td.pos { color: var(--d-good); font-weight: 700; }
-.erp-log td.neg { color: var(--d-bad); font-weight: 700; }
-
-.erp-matrix td.n { font-weight: 700; }
-.erp-matrix td.low { background: color-mix(in srgb, var(--d-warn) 22%, transparent); }
-.erp-matrix td.out { background: color-mix(in srgb, var(--d-bad) 28%, transparent); }
+.erp-side b { display: block; height: var(--v); background: var(--d-good); }
+.erp-side.out b { background: var(--d-warn); }
+.erp-pos { color: var(--d-good); font-weight: 600; }
+.erp-neg { color: var(--d-bad); font-weight: 600; }
+.erp-matrix td.n { font-weight: 600; }
+.erp-matrix td.low { background: color-mix(in srgb, var(--d-warn) 18%, transparent); }
+.erp-matrix td.out { background: color-mix(in srgb, var(--d-bad) 24%, transparent); }

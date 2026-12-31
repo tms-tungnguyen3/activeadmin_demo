@@ -15,7 +15,32 @@ use activeadmin::ActiveAdmin;
 pub(super) const PATH: &str = "/admin-hr";
 
 pub fn panel() -> ActiveAdmin {
-    let panel = kit::panel("HR Admin", PATH, "#0d9488")
+    let panel = kit::panel("HR Admin", PATH, "#0e7c70")
+        .menu(kit::menu(&[
+            (
+                "People",
+                &["employees", "@org-chart", "departments", "positions"],
+            ),
+            (
+                "Time off and attendance",
+                &[
+                    "leave_requests",
+                    "attendances",
+                    "@attendance-map",
+                    "work_schedules",
+                    "holidays",
+                ],
+            ),
+            (
+                "Records and pay",
+                &[
+                    "contracts",
+                    "employee_documents",
+                    "payrolls",
+                    "performance_reviews",
+                ],
+            ),
+        ]))
         .resource(employees::employee_resource())
         .resource(organization::departments())
         .resource(organization::positions())

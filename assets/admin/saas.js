@@ -47,39 +47,43 @@
 
 // The revenue observatory.
 (() => {
-  const { t, vi, fonts, el, money, short, day, link, chip, empty, tile, board, area, rank, split, words, trend, stat } = window.demo;
-  fonts('family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700');
+  const { t, vi, el, money, short, day, link, chip, empty, tile, board, area, words, trend, figures, flow, table, meter } = window.demo;
   vi({
-    'Overview': 'Tổng quan', 'Monthly recurring revenue': 'Doanh thu định kỳ hằng tháng', 'a year: {n}': 'một năm: {n}', 'vs 30 days ago': 'so với 30 ngày trước', 'vs last month': 'so với tháng trước', '{n} still on trial': '{n} đang dùng thử',
-    'Active': 'Đang hoạt động', 'New in 30 days': 'Mới trong 30 ngày', 'Churn': 'Tỷ lệ rời bỏ', 'Trial conversion': 'Chuyển đổi dùng thử',
-    'Failed payments': 'Thanh toán lỗi', 'Where the money comes from': 'Tiền đến từ gói nào', 'Subscriptions by status': 'Đăng ký theo trạng thái',
-    'Latest changes': 'Thay đổi mới nhất', '{n} paying': '{n} khách trả phí', 'started': 'bắt đầu', 'converted': 'chuyển sang trả phí',
+    'Overview': 'Tổng quan', 'Monthly recurring revenue': 'Doanh thu định kỳ hằng tháng', 'Annual recurring revenue': 'Doanh thu định kỳ năm', 'vs 30 days ago': 'so với 30 ngày trước', 'vs last month': 'so với tháng trước', '{n} still on trial': '{n} đang dùng thử',
+    'Active subscriptions': 'Đăng ký đang hoạt động', 'New in 30 days': 'Mới trong 30 ngày', 'Churn': 'Tỷ lệ rời bỏ', 'Trial conversion': 'Chuyển đổi dùng thử',
+    '{n} failed payments': '{n} khoản thu lỗi', 'Revenue by plan': 'Doanh thu theo gói',
+    'Billing activity': 'Hoạt động thanh toán', 'started': 'bắt đầu', 'converted': 'chuyển sang trả phí',
     'upgraded': 'nâng gói', 'downgraded': 'hạ gói', 'reactivated': 'kích hoạt lại', 'trial extended': 'gia hạn dùng thử',
   });
-  const HUES = ['var(--saas-violet)', 'var(--saas-lime)', 'var(--saas-cyan)', 'var(--saas-rose)', 'var(--d-muted)'];
 
   activeadmin.card('saas-board', {
     render(node, d) {
       const since = t('vs 30 days ago');
+      const whole = Math.max(1, d.mix.reduce((sum, p) => sum + p.mrr, 0));
       board(node, 'saas',
-        el('section', { class: 'tile s12 saas-hero' },
-          el('h2', {}, t('Monthly recurring revenue'), el('small', {}, t('a year: {n}', { n: `${short(d.arr)} ₫` }))),
-          el('div', { class: 'big' }, money(d.mrr)),
-          el('div', { class: 'saas-line' }, trend(d.mrr, d.history.at(-2)?.[1]), el('span', {}, t('vs last month'))),
-          el('div', { style: '--h:13rem;--c:var(--saas-lime)' }, area(d.history, money))),
-        stat({ span: 3, cls: 'lime', label: 'Active', mark: 'bolt', value: d.active, change: trend(d.active, d.active_before), note: since }),
-        stat({ span: 3, cls: 'cyan', label: 'New in 30 days', mark: 'user-plus', value: d.new, change: trend(d.new, d.new_before), note: t('vs the {n} days before', { n: 30 }) }),
-        stat({ span: 3, cls: 'rose', label: 'Churn', mark: 'arrow-right-start-on-rectangle', value: `${d.churn}%`, change: trend(d.churn, d.churn_before, { points: true, inverse: true }), note: since }),
-        stat({ span: 3, cls: 'violet', label: 'Trial conversion', mark: 'funnel', value: `${d.conversion}%`, note: t('{n} still on trial', { n: d.trialing }) }),
-        tile(7, t('Where the money comes from'), rank(d.mix.map((p) => [`${p.name}, ${t('{n} paying', { n: p.count })}`, p.mrr, `${short(p.mrr)} ₫`]))),
-        tile(5, t('Subscriptions by status'), split(['active', 'trialing', 'past_due', 'canceled', 'expired']
-          .map((status, i) => [words(status), d[status], [HUES[1], HUES[2], HUES[3], HUES[4], HUES[0]][i]])),
-          el('p', { class: 'saas-failed' }, el('b', {}, d.failed), ` ${t('Failed payments')}`)),
-        tile(7, t('Revenue at risk'), d.risk.length === 0 ? empty(t('No trial is ending and no payment has failed.'))
-          : el('ul', { class: 'saas-list' }, d.risk.map((r) => el('li', {}, link(`subscriptions/${r.id}`, r.account),
-            chip(r.status, r.status === 'past_due' ? 'bad' : 'warn'), el('code', {}, money(r.worth)))))),
-        tile(5, t('Latest changes'), el('ul', { class: 'saas-list' }, d.recent.map((e) => el('li', {},
-          link(`subscriptions/${e.id}`, e.account ?? `#${e.id}`), el('span', { class: 'd-sub' }, words(e.event)), el('code', {}, day(e.at)))))));
+        el('section', { class: 'tile s8' },
+          el('h2', {}, t('Monthly recurring revenue')),
+          el('p', { class: 'headline' }, money(d.mrr)),
+          el('p', { class: 'saas-line' }, trend(d.mrr, d.history.at(-2)?.[1]), el('span', {}, t('vs last month'))),
+          area(d.history, money)),
+        el('section', { class: 'tile s4' }, figures('ledger', [
+          [t('Annual recurring revenue'), `${short(d.arr)} ₫`],
+          [t('Active subscriptions'), d.active, trend(d.active, d.active_before), since],
+          [t('New in 30 days'), d.new, trend(d.new, d.new_before), t('vs the {n} days before', { n: 30 })],
+          [t('Churn'), `${d.churn}%`, trend(d.churn, d.churn_before, { points: true, inverse: true }), since],
+          [t('Trial conversion'), `${d.conversion}%`, null, t('{n} still on trial', { n: d.trialing })],
+        ])),
+        tile(12, t('Subscription lifecycle'), flow([
+          ['trialing', 'var(--d-info)'], ['active', 'var(--d-good)'], ['past_due', 'var(--d-warn)'], ['canceled', 'var(--d-bad)'], ['expired', 'var(--d-line-strong)'],
+        ].map(([status, colour]) => [words(status), d[status], colour, 'subscriptions']))),
+        tile(6, t('Revenue by plan'), table([t('Plan'), t('Paying'), 'MRR', t('Share')], d.mix.map((p) =>
+          [p.name, p.count, money(p.mrr), meter(p.mrr / whole, 'neutral', `${Math.round((p.mrr * 100) / whole)}%`)]), [1, 2])),
+        tile(6, t('Revenue at risk'), d.risk.length === 0 ? empty(t('No trial is ending and no payment has failed.'))
+          : table([t('Account'), t('Status'), t('Worth per month')], d.risk.map((r) =>
+            [link(`subscriptions/${r.id}`, r.account), chip(r.status, r.status === 'past_due' ? 'bad' : 'warn'), money(r.worth)]), [2])),
+        tile(12, [t('Billing activity'), el('small', {}, link('saas_payments', t('{n} failed payments', { n: d.failed })))],
+          table([t('Date'), t('Account'), t('Event')], d.recent.map((e) =>
+            [day(e.at), link(`subscriptions/${e.id}`, e.account ?? `#${e.id}`), words(e.event)]))));
     },
   });
 })();

@@ -15,7 +15,13 @@ use activeadmin::ActiveAdmin;
 pub(super) const PATH: &str = "/admin-cms";
 
 pub fn panel() -> ActiveAdmin {
-    let panel = kit::panel("CMS Admin", PATH, "#be185d")
+    let panel = kit::panel("CMS Admin", PATH, "#d92d20")
+        .density(activeadmin::Density::Relaxed)
+        .menu(kit::menu(&[
+            ("Write", &["posts", "pages", "assets"]),
+            ("Review", &["@editorial-desk", "post_comments"]),
+            ("Organise", &["post_categories", "tags", "authors"]),
+        ]))
         .resource(posts::post_resource())
         .resource(pages::pages())
         .resource(posts::comments())

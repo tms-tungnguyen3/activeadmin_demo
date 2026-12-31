@@ -9,6 +9,18 @@ pages:
   timetable: "Lịch tuần này"
   gradebook: "Sổ điểm"
 groups:
+  Orders: "Đơn hàng"
+  Recurring revenue: "Doanh thu định kỳ"
+  Accounts: "Tài khoản"
+  Time off and attendance: "Nghỉ phép và chấm công"
+  Records and pay: "Hồ sơ và lương"
+  Write: "Viết"
+  Review: "Duyệt"
+  Organise: "Sắp xếp"
+  Movements: "Nhập xuất"
+  Master data: "Danh mục gốc"
+  Schedule: "Lịch"
+  Students: "Học viên"
   Sales: "Bán hàng"
   Catalog: "Hàng hóa"
   Settings: "Cài đặt"
@@ -160,6 +172,10 @@ resources:
       pay: "Đánh dấu đã trả"
       reject: "Từ chối"
   products:
+    sections:
+      "Pricing": "Giá"
+      "Pictures": "Hình ảnh"
+      "Publishing": "Đăng bán"
     label: "Sản phẩm"
     fields:
       name: "Tên"
@@ -345,6 +361,9 @@ resources:
       detail: "Chi tiết"
       created_at: "Ngày tạo"
   employees:
+    sections:
+      "Job": "Công việc"
+      "Pay and leave": "Lương và phép"
     label: "Nhân viên"
     fields:
       photo: "Ảnh"

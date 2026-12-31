@@ -16,8 +16,25 @@ use activeadmin::ActiveAdmin;
 pub(super) const PATH: &str = "/admin-saas";
 
 pub fn panel() -> ActiveAdmin {
-    let panel = kit::panel("SaaS Admin", PATH, "#7c3aed")
-        .appearance(activeadmin::Appearance::dark().accent("#7c3aed"))
+    let panel = kit::panel("SaaS Admin", PATH, "#465fff")
+        .menu(kit::menu(&[
+            (
+                "Recurring revenue",
+                &[
+                    "@revenue",
+                    "subscriptions",
+                    "subscription_events",
+                    "plans",
+                    "plan_features",
+                ],
+            ),
+            (
+                "Billing",
+                &["saas_invoices", "saas_payments", "payment_methods"],
+            ),
+            ("Accounts", &["accounts", "usage_metrics"]),
+        ]))
+        .appearance(activeadmin::Appearance::dark().accent("#465fff"))
         .resource(accounts::accounts())
         .resource(accounts::methods())
         .resource(accounts::usage())

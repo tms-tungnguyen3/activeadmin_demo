@@ -72,10 +72,12 @@ and tuition, and expires contracts.
 
 ## Look
 
-Each panel has its own colours, type and dashboard: the tokens are at the top of
-`assets/admin/<panel>.css`, the dashboard is drawn by `<panel>.js` from the data
-in `src/admin/<panel>/dashboard.rs`. Type comes from Google Fonts, with system
-faces as the fallback.
+The six panels share one system: type, spacing, controls and components are
+in `assets/admin/base.css` and `base.js`. Each panel sets its accent
+colours in `assets/admin/<panel>.css`, orders its own menu in
+`src/admin/<panel>/mod.rs`, and draws its dashboard in `<panel>.js` from the data
+in `src/admin/<panel>/dashboard.rs`. The look follows TailAdmin. The font comes from Google Fonts, with
+system faces as the fallback.
 
 The charts want older data than the demo records start with. A public demo adds
 it itself; elsewhere, once (it only adds):

@@ -12,7 +12,24 @@ use activeadmin::ActiveAdmin;
 pub(super) const PATH: &str = "/admin-erp";
 
 pub fn panel() -> ActiveAdmin {
-    let panel = kit::panel("ERP Admin", PATH, "#b45309")
+    let panel = kit::panel("ERP Admin", PATH, "#b54708")
+        .density(activeadmin::Density::Tight)
+        .menu(kit::menu(&[
+            (
+                "Stock",
+                &[
+                    "inventory_levels",
+                    "@stock-matrix",
+                    "inventory_transactions",
+                ],
+            ),
+            (
+                "Movements",
+                &["receipts", "issues", "transfers", "adjustments"],
+            ),
+            ("Purchasing", &["purchase_orders", "suppliers"]),
+            ("Master data", &["skus", "warehouses"]),
+        ]))
         .resource(purchasing::purchase_orders())
         .resource(purchasing::suppliers())
         .resource(stock::inventory())
