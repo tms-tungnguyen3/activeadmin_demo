@@ -11,6 +11,7 @@ mod m20261231_000002_demo_tables;
 mod m20261231_000003_credit_and_receipts;
 mod m20261231_000004_holidays;
 mod m20261231_000005_wide_ids;
+mod m20261231_000006_collaboration;
 mod spec;
 pub struct Migrator;
 
@@ -27,6 +28,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261231_000003_credit_and_receipts::Migration),
             Box::new(m20261231_000004_holidays::Migration),
             Box::new(m20261231_000005_wide_ids::Migration),
+            Box::new(m20261231_000006_collaboration::Migration),
             // inject-above (do not remove this comment)
         ]
     }

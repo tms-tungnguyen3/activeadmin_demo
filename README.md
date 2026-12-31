@@ -52,6 +52,12 @@ Render makes `JWT_SECRET` itself. Elsewhere, set a base64 one:
 A database that ran an earlier version of this demo has different migrations:
 drop its tables first, or use a new project.
 
+## In every panel
+
+Comments and history on a record, a lock while somebody edits it, saved views,
+live updates, and a bell for work waiting on an admin. Lists export to CSV;
+customers, students, suppliers, SaaS users and holidays also import.
+
 ## Every day
 
 The public demo does this itself at each reset. Elsewhere, run it once a day from

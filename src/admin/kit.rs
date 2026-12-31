@@ -1,7 +1,7 @@
 //! What the six panels share: who may do what, field shorthands, status
 //! workflows, small queries, dashboard cards, staff accounts and a plugin.
 
-use std::{future::Future, pin::Pin};
+use std::{future::Future, pin::Pin, time::Duration};
 
 use activeadmin::{
     Action, ActiveAdmin, Appearance, Card, Change, CustomAction, Field, Id, Plugin, Resource, Tone,
@@ -12,8 +12,10 @@ use sea_orm::{
     ConnectionTrait, DatabaseConnection, DatabaseTransaction, TransactionTrait, TryGetable, Value,
 };
 
-use super::{role, Role};
-use crate::models::_entities::{admin_changes, admin_versions};
+use super::{live, role, Role};
+use crate::models::_entities::{
+    admin_changes, admin_comments, admin_locks, admin_versions, admin_views,
+};
 
 /// A resource over the table of the same-named entity module.
 macro_rules! table {
@@ -42,11 +44,24 @@ pub enum Access {
     Amend,
 }
 
+/// Staff talk about a record and hold the one they edit.
+pub fn shared(resource: Resource) -> Resource {
+    resource
+        .comments(|ctx, pid| async move {
+            matches!(role(&ctx, &pid).await, Some(Role::Admin | Role::Staff))
+        })
+        .lockable(Duration::from_secs(300))
+}
+
 pub fn open(resource: Resource, group: &str, icon: &str, access: Access) -> Resource {
     // A resource hidden from the menu has no group.
     let resource = match group {
         "" => resource,
         _ => resource.group(group),
+    };
+    let resource = match access {
+        Access::View => resource,
+        _ => shared(resource),
     };
     resource
         .icon(format!("heroicon:{icon}"))
@@ -289,6 +304,10 @@ fn button(panel: &'static str, table: &'static str, key: &str, step: Step) -> Cu
             match advance(&run.ctx.db, table, id, step).await {
                 Ok(was) => {
                     done += 1;
+                    if matches!(step.to, "submitted" | "pending_review") {
+                        let title = format!("{} #{id} is waiting for review", table.replace('_', " "));
+                        live::tell_admins(&run.ctx, &run.user_pid, &title, &key, id).await;
+                    }
                     let noted = Change::new(&key, id, "update")
                         .panel_path(panel)
                         .by(&run.user_pid)
@@ -457,6 +476,11 @@ pub fn panel(title: &str, path: &str, accent: &str) -> ActiveAdmin {
         .appearance(Appearance::auto().accent(accent))
         .history::<admin_changes::Entity, admin_changes::ActiveModel>()
         .versions::<admin_versions::Entity, admin_versions::ActiveModel>()
+        .comments::<admin_comments::Entity, admin_comments::ActiveModel>()
+        .saved_views::<admin_views::Entity, admin_views::ActiveModel>()
+        .locks::<admin_locks::Entity, admin_locks::ActiveModel>()
+        .notifications(live::inbox())
+        .realtime_with(live::REALTIME.clone())
         .user_name(super::user_name)
         .authorize(|ctx, pid| async move { role(&ctx, &pid).await.is_some() })
         .plugin(StockLevel)

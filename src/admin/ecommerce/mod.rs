@@ -40,7 +40,7 @@ pub fn panel() -> ActiveAdmin {
 
 /// Staff and viewers may look; only admins change the catalog.
 fn catalog(resource: Resource) -> Resource {
-    resource
+    crate::admin::kit::shared(resource)
         .group("Catalog")
         .authorize(|ctx, pid, action| async move {
             match role(&ctx, &pid).await {
@@ -53,7 +53,7 @@ fn catalog(resource: Resource) -> Resource {
 
 /// Staff also create and edit, without deleting.
 fn sales(resource: Resource) -> Resource {
-    resource
+    crate::admin::kit::shared(resource)
         .group("Sales")
         .authorize(|ctx, pid, action| async move {
             match role(&ctx, &pid).await {

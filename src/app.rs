@@ -17,6 +17,22 @@ use std::path::Path;
 #[allow(unused_imports)]
 use crate::{controllers, models::_entities::users, tasks, workers::downloader::DownloadWorker};
 
+/// Fills the database on start and, for a public demo, again every few hours.
+async fn keep_data(ctx: AppContext) {
+    if let Err(error) = crate::seed::on_boot(&ctx).await {
+        tracing::error!(%error, "couldn't seed the demo data");
+    }
+    let Some(hours) = crate::seed::reset_hours() else {
+        return;
+    };
+    loop {
+        tokio::time::sleep(std::time::Duration::from_secs(hours * 3600)).await;
+        if let Err(error) = crate::seed::reset(&ctx).await {
+            tracing::error!(%error, "couldn't reset the demo data");
+        }
+    }
+}
+
 pub struct App;
 #[async_trait]
 impl Hooks for App {
@@ -37,18 +53,10 @@ impl Hooks for App {
             return Ok(ctx);
         }
         Migrator::up(&ctx.db, None).await?;
-        crate::seed::on_boot(&ctx).await?;
-        if let Some(hours) = crate::seed::reset_hours() {
-            let ctx = ctx.clone();
-            tokio::spawn(async move {
-                loop {
-                    tokio::time::sleep(std::time::Duration::from_secs(hours * 3600)).await;
-                    if let Err(error) = crate::seed::reset(&ctx).await {
-                        tracing::error!(%error, "couldn't reset the demo data");
-                    }
-                }
-            });
-        }
+        // Seeding runs beside the server: over a far database it takes long
+        // enough for a host to give up waiting for the port.
+        let ctx_for_data = ctx.clone();
+        tokio::spawn(async move { keep_data(ctx_for_data).await });
         Ok(ctx)
     }
 
