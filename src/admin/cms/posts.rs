@@ -30,7 +30,7 @@ pub(super) fn schedule(txn: &DatabaseTransaction, id: i64, _was: String) -> Done
             .await?
         {
             Some(at) if at > Utc::now() => Ok(()),
-            _ => Err("set \"Publish at\" to a time ahead first".into()),
+            _ => Err("Set Publish at to a future time first".into()),
         }
     })
 }

@@ -218,11 +218,11 @@ async fn shop(txn: &DatabaseTransaction) -> Result<()> {
     }
     let goods = products::Entity::find().limit(30).all(txn).await?;
     let comments = [
-        "Đúng mô tả, giao nhanh.",
-        "Chất lượng ổn so với giá.",
-        "Màu hơi khác ảnh.",
-        "Sẽ mua lại.",
-        "Đóng gói cẩn thận.",
+        "Matches the description and arrived quickly.",
+        "Good quality for the price.",
+        "The colour is a little different from the photo.",
+        "Would buy again.",
+        "Packed carefully.",
     ];
     for i in 0..90i64 {
         add(
@@ -629,20 +629,14 @@ async fn cms(txn: &DatabaseTransaction) -> Result<()> {
                 vec![
                     ("name", person(i + 11).into()),
                     ("email", format!("author{i}@blog.test").into()),
-                    ("bio", "Viết về sản phẩm và công nghệ.".into()),
+                    ("bio", "Writes about products and technology.".into()),
                 ],
             )
             .await?,
         );
     }
     let mut categories = Vec::new();
-    for name in [
-        "Công nghệ",
-        "Đời sống",
-        "Du lịch",
-        "Kinh doanh",
-        "Hướng dẫn",
-    ] {
+    for name in ["Technology", "Life", "Travel", "Business", "How-to"] {
         categories.push(
             add(
                 txn,
@@ -654,25 +648,25 @@ async fn cms(txn: &DatabaseTransaction) -> Result<()> {
         );
     }
     let mut tags = Vec::new();
-    for name in ["rust", "loco", "admin", "thiết kế", "mẹo hay", "đánh giá"] {
+    for name in ["rust", "loco", "admin", "design", "tips", "reviews"] {
         tags.push(add(txn, "tags", 400, vec![("name", name.into())]).await?);
     }
     let subjects = [
         "Rust",
-        "Đà Lạt",
-        "làm việc từ xa",
-        "quản lý kho",
-        "thiết kế giao diện",
-        "cà phê",
+        "Da Lat",
+        "remote work",
+        "warehouse work",
+        "UI design",
+        "coffee",
         "SQLite",
-        "chăm sóc khách hàng",
+        "customer care",
     ];
     let openings = [
-        "Bắt đầu với",
-        "Mười điều về",
-        "Kinh nghiệm",
-        "Sai lầm thường gặp khi làm",
-        "Ghi chép về",
+        "Getting started with",
+        "Ten notes on",
+        "Lessons from",
+        "Common mistakes with",
+        "Notes on",
     ];
     for i in 0..60i64 {
         let n = i as usize;
@@ -696,7 +690,7 @@ async fn cms(txn: &DatabaseTransaction) -> Result<()> {
             ("category_id", categories[n * 3 % categories.len()].into()),
             (
                 "body",
-                format!("<p>{title}.</p><p>Nội dung mẫu cho bản demo.</p>").into(),
+                format!("<p>{title}.</p><p>Sample copy for the demo.</p>").into(),
             ),
             ("status", status.into()),
         ];
@@ -727,7 +721,7 @@ async fn cms(txn: &DatabaseTransaction) -> Result<()> {
                 vec![
                     ("post_id", id.into()),
                     ("name", person(i + 30).into()),
-                    ("body", "Bài viết hữu ích, cảm ơn bạn.".into()),
+                    ("body", "Useful post, thank you.".into()),
                     (
                         "status",
                         if i % 4 == 0 { "pending" } else { "approved" }.into(),
@@ -737,7 +731,7 @@ async fn cms(txn: &DatabaseTransaction) -> Result<()> {
             .await?;
         }
     }
-    for name in ["Giới thiệu", "Liên hệ", "Chính sách bảo mật", "Điều khoản"] {
+    for name in ["About", "Contact", "Privacy policy", "Terms"] {
         add(
             txn,
             "pages",
@@ -758,9 +752,9 @@ async fn erp(txn: &DatabaseTransaction) -> Result<()> {
     let variants = product_variants::Entity::find().limit(60).all(txn).await?;
     let mut warehouses = Vec::new();
     for (name, city) in [
-        ("Kho Bắc", "Hà Nội"),
-        ("Kho Trung", "Đà Nẵng"),
-        ("Kho Nam", "TP. Hồ Chí Minh"),
+        ("North warehouse", "Hà Nội"),
+        ("Central warehouse", "Đà Nẵng"),
+        ("South warehouse", "TP. Hồ Chí Minh"),
     ] {
         warehouses.push(
             add(
@@ -792,7 +786,7 @@ async fn erp(txn: &DatabaseTransaction) -> Result<()> {
                 "suppliers",
                 500,
                 vec![
-                    ("name", format!("Công ty {name}").into()),
+                    ("name", format!("{name} Co.").into()),
                     ("email", format!("sales{i}@supplier.test").into()),
                     ("phone", format!("0280000{i:03}").into()),
                 ],
@@ -899,10 +893,10 @@ async fn erp(txn: &DatabaseTransaction) -> Result<()> {
 async fn education(txn: &DatabaseTransaction) -> Result<()> {
     let mut courses = Vec::new();
     for (code, name, fee) in [
-        ("WEB", "Lập trình Web", 6_000_000),
-        ("DATA", "Phân tích dữ liệu", 7_500_000),
-        ("UI", "Thiết kế giao diện", 5_000_000),
-        ("ENG", "Tiếng Anh giao tiếp", 3_500_000),
+        ("WEB", "Web development", 6_000_000),
+        ("DATA", "Data analysis", 7_500_000),
+        ("UI", "UI design", 5_000_000),
+        ("ENG", "Conversational English", 3_500_000),
     ] {
         let id = add(
             txn,
@@ -916,7 +910,7 @@ async fn education(txn: &DatabaseTransaction) -> Result<()> {
             ],
         )
         .await?;
-        for part in ["Cơ bản", "Thực hành", "Đồ án"] {
+        for part in ["Basics", "Practice", "Project"] {
             add(
                 txn,
                 "subjects",
@@ -935,7 +929,7 @@ async fn education(txn: &DatabaseTransaction) -> Result<()> {
         "semesters",
         100,
         vec![
-            ("name", "Đông 2026".into()),
+            ("name", "Winter 2026".into()),
             ("starts_on", day(-60)),
             ("ends_on", day(60)),
         ],
@@ -1017,7 +1011,7 @@ async fn education(txn: &DatabaseTransaction) -> Result<()> {
             30,
             vec![
                 ("class_id", class.into()),
-                ("title", "Giữa kỳ".into()),
+                ("title", "Midterm".into()),
                 ("held_on", day(10 + i as i64)),
             ],
         )

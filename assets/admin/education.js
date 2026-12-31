@@ -17,14 +17,14 @@
 
   activeadmin.page('timetable', {
     render(node, data, { reload }) {
-      const time = (v) => new Date(v).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const time = (v) => window.demo.clock(v);
       node.append(
         el('div', { class: 'd-row', style: 'margin-bottom:.75rem' },
           el('button', { class: 'd-button', type: 'button', onclick: () => reload({ week: String(data.week - 1) }) }, t('Previous week')),
           el('button', { class: 'd-button', type: 'button', onclick: () => reload({ week: String(data.week + 1) }) }, t('Next week')),
           el('strong', {}, t('{from} to {to}', { from: day(data.days[0].date), to: day(data.days[6].date) }))),
         el('div', { class: 'edu-week' }, data.days.map((d) => el('section', { class: 'edu-day' },
-          el('h2', {}, `${new Date(d.date).toLocaleDateString('en-GB', { weekday: 'short' })} ${day(d.date)}`),
+          el('h2', {}, `${new Date(d.date).toLocaleDateString(document.documentElement.lang.startsWith('vi') ? 'vi-VN' : 'en', { weekday: 'short' })} ${day(d.date)}`),
           d.lessons.length === 0 ? empty(t('No class')) : d.lessons.map((l) =>
             el('a', { class: 'edu-lesson', style: `--hue:${hues[l.class_id % hues.length]}`, href: `${window.demo.base()}/classes/${l.class_id}` },
               el('strong', {}, `${l.class} ${l.course}`),
@@ -63,7 +63,7 @@
     'Final marks': 'Phổ điểm tổng kết', 'Students by course': 'Học viên theo khóa', 'Enrollment path': 'Lộ trình ghi danh', '{n} students': '{n} học viên',
     'pending': 'chờ duyệt', 'approved': 'đã duyệt', 'enrolled': 'đang học', 'rejected': 'bị từ chối', 'withdrawn': 'đã rút',
   });
-  const clock = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const clock = (at) => window.demo.clock(at);
 
   activeadmin.card('edu-board', {
     render(node, d) {

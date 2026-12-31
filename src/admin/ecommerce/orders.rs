@@ -36,17 +36,17 @@ pub const STATUSES: &[Choice] = &[
 /// Value added tax, in percent, charged after the discount.
 const TAX_PERCENT: i64 = 10;
 
-/// An amount as `1,250,000 ₫`, the way the list writes it.
+/// An amount as `₫1,250,000`, the way the English list writes it.
 fn dong(amount: i64) -> String {
     let digits = amount.unsigned_abs().to_string();
-    let mut grouped = String::from(if amount < 0 { "-" } else { "" });
+    let mut grouped = String::new();
     for (i, digit) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {
             grouped.push(',');
         }
         grouped.push(digit);
     }
-    format!("{grouped} ₫")
+    format!("{}₫{grouped}", if amount < 0 { "-" } else { "" })
 }
 
 /// What a coupon takes off `subtotal`.
@@ -114,7 +114,7 @@ async fn sell(txn: &DatabaseTransaction, order: i64) -> Result<(), String> {
         .await
         .map_err(|e| e.to_string())?;
     if lines.is_empty() {
-        return Err("has no lines".into());
+        return Err("This order has no lines".into());
     }
     for line in lines {
         stock::take(txn, line.variant_id, line.quantity, "sale", &code).await?;
@@ -211,7 +211,7 @@ fn refund(txn: &DatabaseTransaction, id: i64, _was: String) -> Done<'_> {
 
 const STEPS: &[Step] = &[
     step("confirm", "Confirm", &[PENDING], CONFIRMED).then(confirm),
-    step("process", "Start processing", &[CONFIRMED], PROCESSING),
+    step("process", "Start packing", &[CONFIRMED], PROCESSING),
     step("ship", "Ship", &[PROCESSING], SHIPPED).then(ship),
     step("deliver", "Deliver", &[SHIPPED], DELIVERED).then(deliver),
     step(

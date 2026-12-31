@@ -19,7 +19,7 @@ const PHRASES: &[(&str, &str)] = &[
     ("{} is on approved leave today", "{} hôm nay đang nghỉ phép"),
     ("{} has no plan to move to", "{} không còn gói nào để đổi"),
     ("{} is {}, not trialing", "{} đang {}, không phải dùng thử"),
-    ("is not paid yet", "chưa thanh toán"),
+    ("This order is not paid yet", "Đơn này chưa thanh toán"),
     ("needs 80% attendance", "cần đi học ít nhất 80%"),
     (
         "needs a published grade of 50 or more",
@@ -35,8 +35,8 @@ const PHRASES: &[(&str, &str)] = &[
     ),
     ("Check out is before check in", "Giờ ra sớm hơn giờ vào"),
     (
-        "choose another warehouse to move to",
-        "hãy chọn kho nhận khác",
+        "Choose another warehouse to move to",
+        "Hãy chọn kho nhận khác",
     ),
     ("Choose both dates", "Hãy chọn cả hai ngày"),
     ("Choose both times", "Hãy chọn cả giờ bắt đầu và kết thúc"),
@@ -48,7 +48,11 @@ const PHRASES: &[(&str, &str)] = &[
         "coupon {} needs at least {}",
         "mã giảm giá {} cần đơn từ {}",
     ),
-    ("has no lines", "chưa có dòng nào"),
+    ("This order has no lines", "Đơn này chưa có dòng nào"),
+    (
+        "Set Publish at to a future time first",
+        "Hãy đặt Publish at vào một thời điểm trong tương lai",
+    ),
     ("Month must look like 2026-12", "Tháng có dạng 2026-12"),
     ("not found", "không tìm thấy"),
     ("only {} in stock", "chỉ còn {} trong kho"),
@@ -75,8 +79,8 @@ const PHRASES: &[(&str, &str)] = &[
         "Chỉ quản trị viên được tính lương",
     ),
     (
-        "overlaps leave already approved",
-        "trùng với đơn nghỉ đã duyệt",
+        "This leave overlaps leave that is already approved",
+        "Trùng với đơn nghỉ đã duyệt",
     ),
     (
         "Published grades can't change",
@@ -84,11 +88,11 @@ const PHRASES: &[(&str, &str)] = &[
     ),
     ("Room {} is taken then", "Phòng {} đã có lớp vào giờ đó"),
     ("The amount is too large", "Số tiền quá lớn"),
-    ("the class is full ({} seats)", "lớp đã đủ {} chỗ"),
+    ("This class is full ({} seats)", "Lớp đã đủ {} chỗ"),
     ("the coupon is gone", "mã giảm giá không còn"),
     (
-        "the employee already has a contract in force",
-        "nhân viên đã có hợp đồng hiệu lực",
+        "This employee already has a contract in force",
+        "Nhân viên đã có hợp đồng hiệu lực",
     ),
     (
         "The leave covers no working day",
@@ -102,22 +106,22 @@ const PHRASES: &[(&str, &str)] = &[
         "The lesson ends before it starts",
         "Giờ kết thúc trước giờ bắt đầu",
     ),
-    ("the order is {}", "đơn đang ở trạng thái {}"),
+    ("This order is {}", "Đơn đang ở trạng thái {}"),
     (
-        "the quantity must be more than zero",
-        "số lượng phải lớn hơn 0",
+        "The quantity must be more than zero",
+        "Số lượng phải lớn hơn 0",
     ),
     (
-        "the student is already in this class",
-        "học viên đã ở trong lớp này",
+        "This student is already in this class",
+        "Học viên đã ở trong lớp này",
     ),
     (
         "The teacher has another class then",
         "Giáo viên có lớp khác vào giờ đó",
     ),
     (
-        "the timetable overlaps another class of the student",
-        "trùng lịch với lớp khác của học viên",
+        "The timetable overlaps another class of this student",
+        "Trùng lịch với lớp khác của học viên",
     ),
     ("There is no such variant", "Không có biến thể này"),
     ("is {}", "đang {}"),
@@ -238,7 +242,10 @@ mod tests {
     #[test]
     fn keeps_numbers_and_leaves_unknown_text() {
         for (english, local) in [
-            ("#447: is not paid yet", "#447: chưa thanh toán"),
+            (
+                "#447: This order is not paid yet",
+                "#447: Đơn này chưa thanh toán",
+            ),
             (
                 "ORD-1 has not enough stock",
                 "ORD-1 không đủ hàng trong kho",
