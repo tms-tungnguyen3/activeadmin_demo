@@ -6,25 +6,21 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "products")]
 pub struct Model {
-    #[sea_orm(primary_key)]
-    pub id: i32,
-    pub name: String,
-    #[sea_orm(unique)]
-    pub sku: String,
-    pub category_id: Option<i32>,
-    pub status: String,
-    pub price_cents: i64,
-    pub stock: i32,
-    pub rating: i32,
-    pub featured: bool,
-    pub color: Option<String>,
-    pub image: Option<String>,
-    #[sea_orm(column_type = "Text", nullable)]
-    pub description: Option<String>,
-    pub released_on: Option<Date>,
-    pub deleted_at: Option<DateTimeWithTimeZone>,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
+    #[sea_orm(primary_key)]
+    pub id: i64,
+    pub name: String,
+    pub price: Option<Decimal>,
+    #[sea_orm(column_type = "Text", nullable)]
+    pub description: Option<String>,
+    pub active: bool,
+    pub published_on: Option<Date>,
+    pub category_id: i64,
+    pub image: Option<String>,
+    pub cost: Option<i64>,
+    pub photos: Option<Json>,
+    pub deleted_at: Option<DateTimeWithTimeZone>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -33,14 +29,12 @@ pub enum Relation {
         belongs_to = "super::categories::Entity",
         from = "Column::CategoryId",
         to = "super::categories::Column::Id",
-        on_update = "NoAction",
-        on_delete = "SetNull"
+        on_update = "Cascade",
+        on_delete = "Cascade"
     )]
     Categories,
-    #[sea_orm(has_many = "super::order_items::Entity")]
-    OrderItems,
-    #[sea_orm(has_many = "super::product_tags::Entity")]
-    ProductTags,
+    #[sea_orm(has_many = "super::product_variants::Entity")]
+    ProductVariants,
     #[sea_orm(has_many = "super::reviews::Entity")]
     Reviews,
 }
@@ -51,29 +45,14 @@ impl Related<super::categories::Entity> for Entity {
     }
 }
 
-impl Related<super::order_items::Entity> for Entity {
+impl Related<super::product_variants::Entity> for Entity {
     fn to() -> RelationDef {
-        Relation::OrderItems.def()
-    }
-}
-
-impl Related<super::product_tags::Entity> for Entity {
-    fn to() -> RelationDef {
-        Relation::ProductTags.def()
+        Relation::ProductVariants.def()
     }
 }
 
 impl Related<super::reviews::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Reviews.def()
-    }
-}
-
-impl Related<super::tags::Entity> for Entity {
-    fn to() -> RelationDef {
-        super::product_tags::Relation::Tags.def()
-    }
-    fn via() -> Option<RelationDef> {
-        Some(super::product_tags::Relation::Products.def().rev())
     }
 }

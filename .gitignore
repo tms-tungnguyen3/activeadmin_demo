@@ -17,5 +17,8 @@ target/
 
 *.sqlite
 *.sqlite-*
-# uploaded and seeded files
-storage/
+# Uploaded files
+uploads/
+
+# Local demo sign-ins
+DEMO_ACCOUNT.md

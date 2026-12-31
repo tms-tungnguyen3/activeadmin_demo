@@ -7,10 +7,11 @@ use serde::{Deserialize, Serialize};
 #[sea_orm(table_name = "assets")]
 pub struct Model {
     #[sea_orm(primary_key)]
-    pub id: i32,
-    pub name: String,
-    pub file: String,
+    pub id: i64,
     pub created_at: DateTimeWithTimeZone,
+    pub updated_at: DateTimeWithTimeZone,
+    pub title: String,
+    pub file: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

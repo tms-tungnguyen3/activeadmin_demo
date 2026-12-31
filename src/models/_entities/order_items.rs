@@ -7,11 +7,14 @@ use serde::{Deserialize, Serialize};
 #[sea_orm(table_name = "order_items")]
 pub struct Model {
     #[sea_orm(primary_key)]
-    pub id: i32,
-    pub order_id: i32,
-    pub product_id: i32,
-    pub quantity: i32,
-    pub unit_price_cents: i64,
+    pub id: i64,
+    pub created_at: DateTimeWithTimeZone,
+    pub updated_at: DateTimeWithTimeZone,
+    pub order_id: i64,
+    pub variant_id: i64,
+    pub quantity: i64,
+    pub unit_price: i64,
+    pub line_total: i64,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -25,13 +28,13 @@ pub enum Relation {
     )]
     Orders,
     #[sea_orm(
-        belongs_to = "super::products::Entity",
-        from = "Column::ProductId",
-        to = "super::products::Column::Id",
+        belongs_to = "super::product_variants::Entity",
+        from = "Column::VariantId",
+        to = "super::product_variants::Column::Id",
         on_update = "NoAction",
-        on_delete = "NoAction"
+        on_delete = "Restrict"
     )]
-    Products,
+    ProductVariants,
 }
 
 impl Related<super::orders::Entity> for Entity {
@@ -40,8 +43,8 @@ impl Related<super::orders::Entity> for Entity {
     }
 }
 
-impl Related<super::products::Entity> for Entity {
+impl Related<super::product_variants::Entity> for Entity {
     fn to() -> RelationDef {
-        Relation::Products.def()
+        Relation::ProductVariants.def()
     }
 }

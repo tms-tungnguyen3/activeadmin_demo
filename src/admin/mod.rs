@@ -1,93 +1,83 @@
-//! The panel at `/admin`: one file per resource.
+//! Six admin panels in one app, one per industry. Each lives under its own
+//! path and signs in separately, with the same account.
 
-mod catalog;
-mod dashboard;
-mod products;
-mod sales;
+// First: the other modules use its `table!`.
+#[macro_use]
+#[rustfmt::skip]
+pub mod kit;
+#[macro_use]
+#[rustfmt::skip]
+pub mod skin;
+pub mod cms;
+pub mod ecommerce;
+pub mod education;
+pub mod erp;
+mod home;
+pub mod hr;
+pub mod saas;
+pub mod say;
+pub mod stock;
 
-use activeadmin::{ActiveAdmin, Appearance, Context, Notifications, Realtime};
-use std::sync::LazyLock;
+use activeadmin::{ActiveAdmin, Context};
+use loco_rs::app::AppContext;
 
-use crate::models::_entities::{
-    admin_changes, admin_comments, admin_locks, admin_notifications, admin_versions, admin_views,
-};
-use crate::models::users;
+use crate::models::users as user_model;
 
-/// Signs in with full rights.
-pub const ADMIN_EMAIL: &str = "admin@example.com";
-/// Signs in and may only look.
-pub const VIEWER_EMAIL: &str = "viewer@example.com";
-
-static REALTIME: LazyLock<Realtime> = LazyLock::new(Realtime::new);
-
-pub fn inbox() -> Notifications {
-    Notifications::new::<admin_notifications::Entity, admin_notifications::ActiveModel>()
+/// What a user may do, the same in every panel.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Role {
+    /// Everything.
+    Admin,
+    /// Daily work: orders and customers.
+    Staff,
+    /// Look only.
+    Viewer,
 }
 
-/// The look, from `DEMO_THEME`: `tailadmin` unless set, `shadcn`, or `default`
-/// for the panel's own.
-fn style() -> String {
-    let theme = match std::env::var("DEMO_THEME").as_deref() {
-        Ok("shadcn") => include_str!("themes/shadcn.css"),
-        Ok("default") => "",
-        _ => include_str!("themes/tailadmin.css"),
-    };
-    // The theme first: its `@import` has to open the stylesheet.
-    format!("{theme}\n{}", include_str!("panel.css"))
+/// Admins are the users listed in `ADMIN_EMAILS` (comma-separated) or with
+/// the role `admin`. Anyone without a role is not let in.
+pub async fn role(ctx: &Context, pid: &str) -> Option<Role> {
+    let user = user_model::Model::find_by_pid(&ctx.db, pid).await.ok()?;
+    let listed = std::env::var("ADMIN_EMAILS")
+        .unwrap_or_default()
+        .split(',')
+        .any(|email| email.trim().eq_ignore_ascii_case(&user.email));
+    if listed {
+        return Some(Role::Admin);
+    }
+    match user.role.as_deref() {
+        Some("admin") => Some(Role::Admin),
+        Some("staff") => Some(Role::Staff),
+        Some("viewer") => Some(Role::Viewer),
+        _ => None,
+    }
 }
 
-pub fn active_admin() -> ActiveAdmin {
-    let admin = ActiveAdmin::new("Lumen Store")
-        .appearance(Appearance::auto().accent("#4f46e5"))
-        .locales(&["en", "vi"])
-        .style(&style())
-        .resource(products::resource())
-        .resource(catalog::categories())
-        .resource(catalog::tags())
-        .resource(sales::orders())
-        .resource(sales::order_items())
-        .resource(sales::customers())
-        .resource(products::reviews())
-        .media_library(catalog::assets(), "file")
-        .history::<admin_changes::Entity, admin_changes::ActiveModel>()
-        .comments::<admin_comments::Entity, admin_comments::ActiveModel>()
-        .saved_views::<admin_views::Entity, admin_views::ActiveModel>()
-        .locks::<admin_locks::Entity, admin_locks::ActiveModel>()
-        .versions::<admin_versions::Entity, admin_versions::ActiveModel>()
-        .notifications(inbox())
-        .realtime_with(REALTIME.clone())
-        .user_name(user_name)
-        .authorize(is_staff);
-    dashboard::register(admin)
-}
-
-async fn email_of(ctx: &Context, pid: &str) -> Option<String> {
-    users::Model::find_by_pid(&ctx.db, pid)
+/// Who the history says did something.
+pub(crate) async fn user_name(ctx: Context, pid: String) -> Option<String> {
+    user_model::Model::find_by_pid(&ctx.db, &pid)
         .await
         .ok()
         .map(|user| user.email)
 }
 
-/// Only the two demo accounts get in.
-async fn is_staff(ctx: Context, pid: String) -> bool {
-    matches!(
-        email_of(&ctx, &pid).await.as_deref(),
-        Some(ADMIN_EMAIL | VIEWER_EMAIL)
-    )
-}
+/// Every panel, and the home page that links to them.
+pub fn mount(mut router: axum::Router, ctx: &AppContext) -> loco_rs::Result<axum::Router> {
+    use activeadmin::Mount;
 
-/// The admin may do everything, the viewer only read.
-pub async fn allowed(ctx: Context, pid: String, action: activeadmin::Action) -> bool {
-    match email_of(&ctx, &pid).await.as_deref() {
-        Some(ADMIN_EMAIL) => true,
-        Some(VIEWER_EMAIL) => action == activeadmin::Action::Read,
-        _ => false,
+    for panel in panels() {
+        router = panel.mount(router, ctx)?;
     }
+    Ok(router.route("/", axum::routing::get(home::page)))
 }
 
-async fn user_name(ctx: Context, pid: String) -> Option<String> {
-    users::Model::find_by_pid(&ctx.db, &pid)
-        .await
-        .ok()
-        .map(|user| user.name)
+pub fn panels() -> Vec<ActiveAdmin> {
+    vec![
+        ecommerce::panel(),
+        saas::panel(),
+        hr::panel(),
+        cms::panel(),
+        erp::panel(),
+        education::panel(),
+    ]
 }

@@ -1,31 +1,16 @@
-# Lumen Store: an ActiveAdmin demo
+# Six admin panels: an ActiveAdmin demo
 
-A sample shop managed with [ActiveAdmin](https://activeadmin.netlify.app), on
-Loco and Postgres.
+Built with [`activeadmin`](https://crates.io/crates/activeadmin) on Loco and Postgres. Each panel
+has its own sign-in page, colours, screens and business rules.
 
-| Account | Can |
-| --- | --- |
-| `admin@example.com` | do everything |
-| `viewer@example.com` | only look |
-
-Both use the password in `DEMO_PASSWORD` (`demo1234` unless set).
-
-## What to try
-
-- **Dashboard:** figures with trends, area, donut and column charts, latest orders.
-- **Products:** scopes, filters, photo grid, inline and bulk editing, CSV export and
-  import, trash with undo, versions, edit locks, reviews edited in the product form.
-- **Orders:** table, kanban board and calendar, "Mark delivered" (sends a
-  notification), comments and history.
-- **Categories:** a tree. **Customers:** photos and a map. **Media library.**
-- Saved views, search everywhere (⌘K), dark mode, English and Vietnamese.
-
-## Looks
-
-The panel is styled after TailAdmin. `DEMO_THEME=shadcn` gives a look after
-shadcn-admin, and `DEMO_THEME=default` the panel's own. The styles are in
-`src/admin/themes/` and only imitate those templates. Their fonts load from
-Google Fonts.
+| Panel | Address | Start with |
+| --- | --- | --- |
+| E-commerce | `/admin-ecommerce` | Fulfilment board, catalog, stock report |
+| SaaS | `/admin-saas` | Revenue at risk, plan changes, invoices |
+| HR | `/admin-hr` | Org chart, attendance map, leave, payroll |
+| CMS | `/admin-cms` | Editorial desk, search preview |
+| ERP | `/admin-erp` | Purchasing, stock matrix |
+| Education | `/admin-education` | This week, gradebook, enrollments |
 
 ## Run it locally
 
@@ -35,26 +20,69 @@ docker run -d --name demo-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=demo \
 cargo run -- start
 ```
 
-Open <http://localhost:5150>. Another database: set `DATABASE_URL`.
+Open <http://localhost:5150>. An empty database is filled on the first start, with
+three accounts:
 
-## Deploy to Render with Supabase
+| Account | Can |
+| --- | --- |
+| `admin@example.com` | do everything |
+| `staff@example.com` | do the daily work |
+| `viewer@example.com` | only look |
 
-1. Create a **new** Supabase project, used by this demo only: the demo empties its
-   tables when it resets.
-2. In **Project Settings → Data API**, turn the Data API off. The app does not use
-   it, and with it on, the tables (users included) can be read with the project's
-   public key.
-3. Press **Connect** and copy the **Session pooler** string (port 5432). Add
-   `?sslmode=require`.
-4. Push this folder to GitHub. In Render choose **New → Blueprint**, pick the
-   repository and paste the string as `DATABASE_URL`.
+All use the password in `DEMO_PASSWORD` (`demo1234` unless set). Add
+`?locale=vi` for Vietnamese. Another database: set `DATABASE_URL`.
 
-The tables and sample data are created on the first start.
+## Public demo
+
+With `DEMO_RESET_HOURS` set, the app puts the data back on every start and every
+few hours, removes any other account, keeps staff accounts read only and shows
+the sign-in details on the front page.
+
+**This empties every table but `users`: give the demo a database of its own.**
+
+`render.yaml` deploys it to Render with a Supabase database:
+
+1. Create a new Supabase project and turn its Data API off.
+2. Copy the **Session pooler** string (port 5432) and add `?sslmode=require`.
+3. In Render choose **New → Blueprint** and paste the string as `DATABASE_URL`.
+
 Render makes `JWT_SECRET` itself. Elsewhere, set a base64 one:
 `openssl rand -base64 48`.
 
-On free plans: Render sleeps after a while without visitors, and keeps no files, so
-uploads vanish on restart (sample pictures are drawn again). Supabase pauses a
-project that is left unused.
+A database that ran an earlier version of this demo has different migrations:
+drop its tables first, or use a new project.
 
-A custom domain: set `PUBLIC_URL` to it, so grid photos load from there.
+## Every day
+
+The public demo does this itself at each reset. Elsewhere, run it once a day from
+cron or a scheduler. A second run changes nothing.
+
+```sh
+cargo loco task daily
+```
+
+It publishes scheduled posts, ends trials, bills renewals, marks late invoices
+and tuition, and expires contracts.
+
+## Rules that cross screens
+
+- The shop and the ERP warehouses share one stock ledger (`src/admin/stock.rs`).
+- Creating an order creates its payment; only paid or cash-on-delivery orders ship.
+- A plan change mid-period invoices the difference or keeps it as credit.
+- Leave counts working days, holidays aside; payroll deducts unpaid leave and
+  unexplained absence.
+- A certificate needs a published grade of 50 and 80% attendance.
+
+Statuses change only through their buttons.
+
+## Layout
+
+`src/admin/<panel>/` holds each panel, `assets/admin/` its CSS and JavaScript
+(compiled into the binary, so restart after editing), `config/locales/vi.yml`
+the Vietnamese labels.
+
+Tests need a Postgres database they may wipe:
+
+```sh
+DATABASE_URL=postgres://postgres:postgres@localhost:5433/demo_test cargo test
+```

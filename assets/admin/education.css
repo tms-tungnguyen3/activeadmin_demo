@@ -1,0 +1,15 @@
+/* Campus: chalkboard sidebar, book type for headings, a timetable at heart. */
+:root {
+  --d-accent: light-dark(#1d4ed8, #93c5fd);
+  --d-radius: 10px;
+  --d-head: Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+}
+.min-h-screen > aside { background: #16352b !important; border-color: #16352b !important; }
+.min-h-screen > aside, .min-h-screen > aside a, .min-h-screen > aside button, .min-h-screen > aside span, .min-h-screen > aside svg { color: #d8e8df !important; }
+.min-h-screen > aside a:hover, .min-h-screen > aside a[aria-current='page'] { background: #24503f !important; }
+.min-h-screen > aside a[aria-current='page'] { box-shadow: inset 0 -2px 0 #fde68a; }
+main { background: light-dark(#f8f9f5, transparent); }
+.edu-week { display: grid; grid-template-columns: repeat(7, minmax(8.5rem, 1fr)); gap: 0.5rem; overflow-x: auto; }
+.edu-day > h2 { font-family: var(--d-head); font-weight: 700; border-bottom: 2px solid var(--d-line); padding-bottom: 0.3rem; margin-bottom: 0.5rem; }
+.edu-lesson { display: block; border-left: 4px solid var(--hue); background: color-mix(in srgb, var(--hue) 12%, var(--d-surface)); padding: 0.45rem 0.55rem; margin-bottom: 0.45rem; border-radius: 0 6px 6px 0; font-size: 0.78rem; }
+.edu-lesson strong { display: block; font-size: 0.85rem; }
