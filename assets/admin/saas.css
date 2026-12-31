@@ -1,13 +1,42 @@
-/* Revenue console: quiet white, violet for money that repeats. */
+/* Observatory: ink-navy night, electric violet and lime, figures in mono. */
 :root {
-  --d-accent: light-dark(#6d28d9, #c4b5fd);
-  --d-radius: 8px;
+  --d-paper: light-dark(#f4f4fb, #0a0b16);
+  --d-surface: light-dark(#ffffff, #12142a);
+  --d-ink: light-dark(#14122b, #e9e9fb);
+  --d-accent: light-dark(#6d28d9, #b7a1ff);
+  --d-solid: #6d28d9;
+  --saas-violet: light-dark(#7c3aed, #a78bfa);
+  --saas-lime: light-dark(#4d7c0f, #b8f34a);
+  --saas-cyan: light-dark(#0e7490, #4fdcf5);
+  --saas-rose: light-dark(#be123c, #ff7b9c);
+  --d-rail: light-dark(#ffffff, #0d0f1f);
+  --d-rail-on: color-mix(in srgb, var(--d-accent) 18%, var(--d-rail));
+  --d-rail-on-ink: var(--d-ink);
+  --d-radius: 10px;
+  --d-font: 'Manrope', 'Segoe UI', sans-serif;
+  --d-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
-main { background: light-dark(#fbfaff, transparent); }
-.min-h-screen > aside a[aria-current='page'] { box-shadow: inset 3px 0 0 var(--d-accent); border-radius: 0 6px 6px 0; }
-.card .text-2xl, .card .text-3xl { letter-spacing: -0.03em; }
+.min-h-screen > aside a[aria-current='page'] { box-shadow: inset 3px 0 0 var(--saas-lime); }
+main:has(> form.card) { background: radial-gradient(50rem 30rem at 80% 10%, color-mix(in srgb, var(--saas-violet) 28%, var(--d-paper)), var(--d-paper)); }
+.saas .big, .saas code { font-family: var(--d-mono); }
+.saas-hero { position: relative; background: radial-gradient(40rem 18rem at 85% 0%, color-mix(in srgb, var(--saas-violet) 24%, var(--d-surface)), var(--d-surface)); }
+.saas-hero .big { font-size: clamp(2.2rem, 6cqi, 4.2rem); color: var(--saas-lime); margin-bottom: 1rem; }
+.saas-hero .plot .line { filter: drop-shadow(0 0 6px var(--saas-lime)); }
+.saas-hero .plot .fill { opacity: 0.12; }
+.saas .stat.lime { --mark: var(--saas-lime); } .saas .stat.cyan { --mark: var(--saas-cyan); }
+.saas .stat.rose { --mark: var(--saas-rose); } .saas .stat.violet { --mark: var(--saas-violet); }
+.saas .stat { border-top: 3px solid var(--mark); }
+.saas .stat > b { font-family: var(--d-mono); font-variant-numeric: tabular-nums; }
+.saas-line { display: flex; align-items: center; gap: 0.5rem; margin: -0.5rem 0 1rem; font-size: 0.8rem; color: var(--d-muted); }
+.saas-failed { margin-top: 1.2rem; color: var(--d-muted); font-size: 0.85rem; }
+.saas-failed b { font-family: var(--d-mono); font-size: 2rem; color: var(--saas-rose); }
+.saas .rank li > i > b { --c: var(--saas-violet); }
+.saas-list { list-style: none; margin: 0; padding: 0; }
+.saas-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.75rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--d-line); font-size: 0.85rem; }
+.saas-list code { font-size: 0.8rem; color: var(--d-muted); }
+.card .text-2xl, .card .text-3xl { font-family: var(--d-mono); }
 .saas-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
 .saas-plan { border: 1px solid var(--d-line); border-top: 4px solid var(--d-accent); border-radius: var(--d-radius); background: var(--d-surface); padding: 1rem; }
 .saas-plan h2 { font-weight: 700; }
-.saas-price { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; }
+.saas-price { font-variant-numeric: tabular-nums; font-family: var(--d-mono); font-size: 1.5rem; font-weight: 700; }
 .saas-plan ul { margin: 0.75rem 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--d-muted); }

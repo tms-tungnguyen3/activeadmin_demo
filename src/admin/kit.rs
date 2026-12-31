@@ -4,7 +4,7 @@
 use std::{future::Future, pin::Pin, time::Duration};
 
 use activeadmin::{
-    Action, ActiveAdmin, Appearance, Card, Change, CustomAction, Field, Id, Plugin, Resource, Tone,
+    Action, ActiveAdmin, Appearance, Change, CustomAction, Field, Id, Plugin, Resource, Tone,
 };
 use loco_rs::hash::hash_password;
 use sea_orm::{
@@ -362,36 +362,8 @@ pub fn flow_as(
     })
 }
 
-// ---------------------------------------------------------------- cards
+// ---------------------------------------------------------------- labels
 
-pub fn count_card(
-    key: &str,
-    label: &str,
-    table: &'static str,
-    only: Option<(&'static str, &'static str)>,
-) -> Card {
-    Card::value(key, label, move |ctx| async move {
-        let filters: Vec<(&str, Value)> = only.iter().map(|(c, v)| (*c, (*v).into())).collect();
-        count(&ctx.db, table, &filters).await
-    })
-}
-
-pub fn sum_card(
-    key: &str,
-    label: &str,
-    table: &'static str,
-    column: &'static str,
-    only: Option<(&'static str, &'static str)>,
-) -> Card {
-    Card::value(key, label, move |ctx| async move {
-        let filters: Vec<(&str, Value)> = only.iter().map(|(c, v)| (*c, (*v).into())).collect();
-        sum(&ctx.db, table, column, &filters).await
-    })
-    .format(activeadmin::MetricFormat::Compact)
-    .suffix(" ₫")
-}
-
-/// How many rows have each value of a column.
 /// A choice's label in the reader's language, else the stored value.
 pub fn option(ctx: &activeadmin::Context, resource: &str, field: &str, value: &str) -> String {
     let key = format!("resources.{resource}.options.{field}.{value}");
@@ -401,25 +373,6 @@ pub fn option(ctx: &activeadmin::Context, resource: &str, field: &str, value: &s
     } else {
         text
     }
-}
-
-pub fn share_card(key: &str, label: &str, table: &'static str, column: &'static str) -> Card {
-    Card::donut(key, label, move |ctx| async move {
-        let mut statement = Query::select();
-        statement
-            .expr_as(Expr::col(alias(column)), alias("name"))
-            .expr_as(Func::count(Expr::col(alias("id"))), alias("value"))
-            .from(alias(table))
-            .group_by_col(alias(column));
-        let rows = ctx.db.query_all(&statement).await.map_err(fail)?;
-        rows.iter()
-            .map(|row| {
-                let name: String = row.try_get("", "name").map_err(|e| e.to_string())?;
-                let value: i64 = row.try_get("", "value").map_err(|e| e.to_string())?;
-                Ok((option(&ctx, table, column, &name), value as f64))
-            })
-            .collect()
-    })
 }
 
 // ---------------------------------------------------------------- panel
